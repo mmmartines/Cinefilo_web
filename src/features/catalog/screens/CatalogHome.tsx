@@ -7,6 +7,7 @@ import { database } from '../../../services/database';
 import { Search, SlidersHorizontal, X, Loader2, Dices } from 'lucide-react';
 import { CinemasMap } from './CinemasMap';
 import { RouletteScreen } from './RouletteScreen';
+import { EmptyState } from '../../../components/EmptyState';
 
 type Tab = 'trending' | 'upcoming' | 'cinemas' | 'roulette';
 
@@ -222,9 +223,7 @@ export function CatalogHome() {
           </button>
         </div>
       ) : movies.length === 0 ? (
-        <div style={{ display: 'flex', justifyContent: 'center', padding: '64px' }}>
-           <p style={{ color: 'var(--color-text-muted)', fontSize: '18px' }}>Nenhum filme encontrado.</p>
-        </div>
+        <EmptyState title="Nenhum filme encontrado" description="Tente buscar outro título ou ajustar os filtros do catálogo." icon={<Search size={28} />} />
       ) : (
         <>
           <div className="responsive-grid" style={{ paddingBottom: '40px' }}>

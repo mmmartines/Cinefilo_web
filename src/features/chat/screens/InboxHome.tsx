@@ -4,6 +4,8 @@ import { supabase } from '../../../services/supabase';
 import { database } from '../../../services/database';
 import { useNavigate, useParams } from 'react-router-dom';
 import { PageHeader } from '../../../components/PageHeader';
+import { EmptyState } from '../../../components/EmptyState';
+import { MessageSquare } from 'lucide-react';
 
 export function InboxHome() {
   const [chatRooms, setChatRooms] = useState<any[]>([]);
@@ -108,7 +110,7 @@ export function InboxHome() {
             {loadingRooms ? (
              <div style={{ textAlign: 'center', padding: '32px', color: 'var(--color-text-muted)' }}>Carregando salas...</div>
           ) : chatRooms.length === 0 ? (
-             <div style={{ textAlign: 'center', padding: '32px', color: 'var(--color-text-muted)' }}>Nenhum fórum disponível.</div>
+             <EmptyState compact title="Nenhum fórum disponível" description="Os fóruns de conversa aparecerão aqui quando estiverem disponíveis." icon={<MessageSquare size={28} />} />
           ) : chatRooms.map(chat => (
             <div 
               key={chat.id} 

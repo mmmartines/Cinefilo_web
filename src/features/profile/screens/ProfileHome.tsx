@@ -8,6 +8,7 @@ import { database } from '../../../services/database';
 import { useNavigate } from 'react-router-dom';
 import { economyService, type TicketWallet } from '../../../services/economy';
 import { UserAvatar } from '../../../components/UserAvatar';
+import { EmptyState } from '../../../components/EmptyState';
 
 export function ProfileHome() {
   const [activeTab, setActiveTab] = useState<'resumo' | 'atividades'>('resumo');
@@ -192,9 +193,7 @@ export function ProfileHome() {
       {activeTab === 'atividades' && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
           {activities.length === 0 ? (
-            <div style={{ textAlign: 'center', padding: '64px 0', color: 'var(--color-text-muted)' }}>
-              <p>Nenhuma atividade registrada ainda.</p>
-            </div>
+            <EmptyState title="Nenhuma atividade registrada" description="Avalie um filme ou interaja com a comunidade para ver seu histórico aqui." icon={<Film size={28} />} />
           ) : (
             activities.map(post => (
               <PostCard key={post.id || post._id} post={post} />

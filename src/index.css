@@ -141,6 +141,36 @@ button:disabled {
   box-shadow: var(--shadow-sm);
 }
 
+.empty-state {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-4);
+  max-width: 520px;
+  margin: var(--space-10) auto;
+  padding: 40px 24px;
+  text-align: center;
+  background: linear-gradient(145deg, rgba(26, 27, 30, 0.95), rgba(20, 21, 25, 0.8));
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+}
+
+.empty-state-compact { margin: var(--space-4) 0; padding: 28px 20px; }
+.empty-state-icon {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  color: var(--color-primary);
+  background: var(--color-primary-soft);
+  border: 1px solid rgba(229, 9, 20, 0.28);
+  border-radius: 50%;
+}
+.empty-state-copy { display: grid; gap: var(--space-2); }
+.empty-state-copy h2 { margin: 0; font-size: 20px; color: var(--color-text-main); }
+.empty-state-copy p { margin: 0; color: var(--color-text-muted); line-height: 1.55; }
+.empty-state-action { margin-top: var(--space-2); }
+
 /* Animations */
 @keyframes fadeIn {
   from { opacity: 0; transform: translateY(10px); }

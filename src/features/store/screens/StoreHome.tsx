@@ -3,6 +3,7 @@ import { Check, Film, Loader2, RefreshCw, ShoppingBag, Sparkles, Ticket, WifiOff
 import { PageHeader } from '../../../components/PageHeader';
 import { economyService, type StoreItem, type StoreSlot, type TicketWallet } from '../../../services/economy';
 import './StoreHome.css';
+import { EmptyState } from '../../../components/EmptyState';
 
 const SLOT_NAMES: Record<StoreSlot, string> = {
   frame: 'Molduras', background: 'Fundos', accent: 'Acentos', animation: 'Animações', title: 'Títulos',
@@ -103,7 +104,7 @@ export function StoreHome() {
       {notice && <p className="store-notice" role="status"><Check size={16} />{notice}</p>}
 
       {loading && !wallet ? <div className="store-loading" role="status"><Loader2 size={22} className="spin" />Carregando catálogo…</div> : null}
-      {wallet && items.length === 0 && <div className="store-empty">Nenhum item nesta categoria.</div>}
+      {wallet && items.length === 0 && <EmptyState compact title="Nenhum item nesta categoria" description="Novas personalizações aparecerão aqui quando estiverem disponíveis." icon={<ShoppingBag size={28} />} />}
       {wallet && items.length > 0 && (
         <div className="store-grid">
           {items.map((item) => {

@@ -5,6 +5,7 @@ import { supabase } from '../../../services/supabase';
 import { database } from '../../../services/database';
 import { MovieCard } from '../../../components/MovieCard';
 import { serverApiUrl } from '../../../config/runtime';
+import { EmptyState } from '../../../components/EmptyState';
 
 export function FriendProfile() {
   const { id } = useParams();
@@ -179,9 +180,7 @@ export function FriendProfile() {
       ) : (
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(140px, 1fr))', gap: '16px' }}>
           {!friend.watched_movies || friend.watched_movies.length === 0 ? (
-             <div style={{ gridColumn: '1 / -1', padding: '40px', textAlign: 'center', color: 'var(--color-text-muted)' }}>
-               Este amigo ainda não assistiu nenhum filme.
-             </div>
+             <div style={{ gridColumn: '1 / -1' }}><EmptyState compact title="Nenhum filme assistido ainda" description="Este amigo ainda não registrou filmes no perfil." icon={<Film size={28} />} /></div>
           ) : (
              friend.watched_movies.map((m: any, idx: number) => {
                const movieFormatted = {

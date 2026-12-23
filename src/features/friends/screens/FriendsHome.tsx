@@ -6,6 +6,7 @@ import { useNavigate } from 'react-router-dom';
 import { PageHeader } from '../../../components/PageHeader';
 import { serverApiUrl } from '../../../config/runtime';
 import { ClubsHome } from '../../clubs/screens/ClubsHome';
+import { EmptyState } from '../../../components/EmptyState';
 
 type FriendTab = 'friends' | 'requests' | 'search' | 'clubs';
 
@@ -230,7 +231,7 @@ export function FriendsHome({ initialTab = 'friends' }: { initialTab?: FriendTab
           </div>
         ) : activeTab === 'friends' ? (
           friends.length === 0 ? (
-            <div style={{ textAlign: 'center', padding: '32px', color: 'var(--color-text-muted)' }}>Nenhum amigo encontrado para o ranking.</div>
+            <EmptyState compact title="Nenhum amigo encontrado" description="Adicione amigos para montar seu ranking da comunidade." icon={<Users size={28} />} />
           ) : (
             friends.map((friend, index) => {
               const friendId = friend.friend_id || friend.id || friend.supabase_id;
@@ -287,7 +288,7 @@ export function FriendsHome({ initialTab = 'friends' }: { initialTab?: FriendTab
           <ClubsHome embedded />
         ) : activeTab === 'requests' ? (
           requests.length === 0 ? (
-            <div style={{ textAlign: 'center', padding: '32px', color: 'var(--color-text-muted)' }}>Nenhum pedido de amizade pendente.</div>
+            <EmptyState compact title="Nenhum pedido pendente" description="Você está em dia com seus pedidos de amizade." icon={<UserCheck size={28} />} />
           ) : (
             requests.map(req => (
               <div key={req.id} className="glass-panel" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '16px 24px', borderRadius: '16px' }}>

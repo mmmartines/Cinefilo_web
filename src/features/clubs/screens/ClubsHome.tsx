@@ -3,6 +3,7 @@ import { Loader2, Plus, Users } from 'lucide-react';
 import { supabase } from '../../../services/supabase';
 import { serverApiUrl } from '../../../config/runtime';
 import { PageHeader } from '../../../components/PageHeader';
+import { EmptyState } from '../../../components/EmptyState';
 
 interface Club {
   _id: string;
@@ -122,7 +123,7 @@ export function ClubsHome({ embedded = false }: { embedded?: boolean }) {
         <section aria-labelledby="my-clubs-title">
           <h2 id="my-clubs-title">Meus clubes</h2>
           {loading ? <p role="status">Carregando clubes…</p> : error && clubs.length === 0 ? null : clubs.length === 0 ? (
-            <p className="glass-panel" style={{ padding: '20px', borderRadius: '14px', color: 'var(--color-text-muted)' }}>Você ainda não participa de nenhum clube.</p>
+            <EmptyState compact title="Você ainda não participa de nenhum clube" description="Crie um clube ou entre usando um código de convite." icon={<Users size={28} />} />
           ) : (
             <ul style={{ display: 'grid', gap: '12px', padding: 0, listStyle: 'none' }}>
               {clubs.map((club) => (

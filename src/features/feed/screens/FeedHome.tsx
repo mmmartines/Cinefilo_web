@@ -4,6 +4,8 @@ import { PageHeader } from '../../../components/PageHeader';
 import { supabase } from '../../../services/supabase';
 import { useNavigate } from 'react-router-dom';
 import { serverApiUrl } from '../../../config/runtime';
+import { EmptyState } from '../../../components/EmptyState';
+import { Activity } from 'lucide-react';
 
 export function FeedHome() {
   const [posts, setPosts] = useState<any[]>([]);
@@ -96,9 +98,7 @@ export function FeedHome() {
           <style>{`@keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }`}</style>
         </div>
       ) : posts.length === 0 ? (
-        <div style={{ textAlign: 'center', padding: '64px 0', color: 'var(--color-text-muted)' }}>
-          <h2 style={{ fontSize: '24px' }}>Nenhuma atividade recente.</h2>
-        </div>
+        <EmptyState title="Nenhuma atividade recente" description="Quando você ou seus amigos interagirem, as novidades aparecerão aqui." icon={<Activity size={28} />} />
       ) : (
         <div>
           {posts.map(post => (

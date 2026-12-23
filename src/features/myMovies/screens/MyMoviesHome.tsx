@@ -5,6 +5,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { supabase } from '../../../services/supabase';
 import { database } from '../../../services/database';
 import { MovieCard } from '../../../components/MovieCard';
+import { EmptyState } from '../../../components/EmptyState';
 
 type FilterType = 'watched' | 'watchlist' | 'lists';
 
@@ -165,10 +166,7 @@ export function MyMoviesHome() {
           />
 
         {!(activeList.movies?.length > 0) ? (
-          <div style={{ textAlign: 'center', padding: '64px 0', color: 'var(--color-text-muted)' }}>
-            <List size={64} style={{ margin: '0 auto 16px auto', opacity: 0.5 }} />
-            <h2 style={{ fontSize: '24px' }}>Esta lista está vazia.</h2>
-          </div>
+          <EmptyState title="Esta lista está vazia" description="Adicione filmes a esta lista a partir do catálogo." icon={<List size={28} />} />
         ) : (
           <div className="responsive-grid">
             {activeList.movies.map((movie: any, idx: number) => (
@@ -296,10 +294,7 @@ export function MyMoviesHome() {
         </div>
       ) : filter === 'lists' ? (
         customLists.length === 0 ? (
-          <div style={{ textAlign: 'center', padding: '64px 0', color: 'var(--color-text-muted)' }}>
-            <List size={64} style={{ margin: '0 auto 16px auto', opacity: 0.5 }} />
-            <h2 style={{ fontSize: '24px' }}>Você ainda não criou nenhuma lista.</h2>
-          </div>
+          <EmptyState title="Você ainda não criou nenhuma lista" description="Crie uma lista para organizar filmes por tema, humor ou sessão." icon={<List size={28} />} />
         ) : (
           <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
             {customLists.map(list => (
@@ -375,12 +370,7 @@ export function MyMoviesHome() {
           </div>
         )
       ) : movies.length === 0 ? (
-        <div style={{ textAlign: 'center', padding: '64px 0', color: 'var(--color-text-muted)' }}>
-          <Film size={64} style={{ margin: '0 auto 16px auto', opacity: 0.5 }} />
-          <h2 style={{ fontSize: '24px' }}>
-            {filter === 'watched' ? 'Você ainda não avaliou nenhum filme.' : 'Sua lista de Quero Assistir está vazia.'}
-          </h2>
-        </div>
+        <EmptyState title={filter === 'watched' ? 'Você ainda não avaliou nenhum filme' : 'Sua lista de Quero Assistir está vazia'} description={filter === 'watched' ? 'Registre uma avaliação para construir seu histórico cinematográfico.' : 'Salve filmes do catálogo para encontrar tudo aqui depois.'} icon={<Film size={28} />} />
       ) : (
         <div className="responsive-grid">
           {movies.map((movie, idx) => (
