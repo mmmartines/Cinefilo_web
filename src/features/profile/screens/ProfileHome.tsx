@@ -37,6 +37,9 @@ export function ProfileHome() {
         name: session.user.user_metadata?.full_name || 'Cinéfilo',
         avatar: session.user.user_metadata?.avatar_url || 'https://i.pravatar.cc/150?img=68'
       });
+
+      // Envia ao servidor filmes já salvos neste navegador antes de buscar o feed pessoal.
+      await database.fullSync(session.user.id);
       
       const userStats = await database.getUserStats(session.user.id);
       setStats(userStats);
