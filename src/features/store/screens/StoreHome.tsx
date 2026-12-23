@@ -85,7 +85,7 @@ export function StoreHome() {
 
       <div className="store-section-heading"><div><h2>Personalize seu perfil</h2><p>Escolha um item para ver o preço e adicionar à sua coleção.</p></div><span>{wallet ? `${wallet.catalog.length} itens` : 'Catálogo'}</span></div>
 
-      <div className="store-filters" role="group" aria-label="Filtrar itens da loja">
+      <div className="store-filters" data-help-target="store-categories" role="group" aria-label="Filtrar itens da loja">
         {SLOT_FILTERS.map((value) => (
           <button key={value} type="button" aria-pressed={slot === value} onClick={() => setSlot(value)}>
             {value === 'all' ? 'Tudo' : SLOT_NAMES[value]}
@@ -106,7 +106,7 @@ export function StoreHome() {
       {loading && !wallet ? <div className="store-loading" role="status"><Loader2 size={22} className="spin" />Carregando catálogo…</div> : null}
       {wallet && items.length === 0 && <EmptyState compact title="Nenhum item nesta categoria" description="Novas personalizações aparecerão aqui quando estiverem disponíveis." icon={<ShoppingBag size={28} />} />}
       {wallet && items.length > 0 && (
-        <div className="store-grid">
+        <div className="store-grid" data-help-target="store-items">
           {items.map((item) => {
             const owned = wallet.owned_items.includes(item.id);
             const equipped = wallet.equipped[item.slot] === item.id;

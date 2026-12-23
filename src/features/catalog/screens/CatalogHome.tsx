@@ -154,7 +154,7 @@ export function CatalogHome() {
   const isFiltering = query.trim() !== '' || selectedGenres.length > 0 || selectedProviders.length > 0;
 
   return (
-    <div className="animate-fade-in" style={{ padding: '0 16px', position: 'relative' }}>
+    <div className="animate-fade-in" data-help-target="catalog" style={{ padding: '0 16px', position: 'relative' }}>
       <PageHeader 
         title="Catálogo 🍿" 
         subtitle="Descubra o que o mundo está assistindo." 
@@ -190,7 +190,7 @@ export function CatalogHome() {
       </div>}
 
       {!isFiltering && (
-        <div role="tablist" aria-label="Seções do catálogo" style={{ display: 'flex', flexWrap: 'wrap', gap: '10px', marginBottom: '24px', borderBottom: '1px solid var(--color-border)', paddingBottom: '16px' }}>
+        <div data-help-target="catalog-tools" role="tablist" aria-label="Seções do catálogo" style={{ display: 'flex', flexWrap: 'wrap', gap: '10px', marginBottom: '24px', borderBottom: '1px solid var(--color-border)', paddingBottom: '16px' }}>
           <button onClick={() => setActiveTab('trending')} style={{ fontSize: '16px', fontWeight: 'bold', color: activeTab === 'trending' ? 'var(--color-primary)' : 'var(--color-text-muted)', background: 'none', border: 'none', cursor: 'pointer' }}>
             Em Alta 🔥
           </button>

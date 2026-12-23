@@ -184,19 +184,19 @@ function App() {
           </div>
           
           <nav style={{ display: 'flex', flexDirection: 'column', gap: '8px', flex: 1 }}>
-            <Link to="/" style={{ display: 'flex', alignItems: 'center', gap: '12px', padding: '12px 16px', borderRadius: '12px', background: 'var(--color-bg-element)', color: 'white' }}>
+            <Link data-help-target="catalog" title="Catálogo: encontre filmes e use a Roleta" to="/" style={{ display: 'flex', alignItems: 'center', gap: '12px', padding: '12px 16px', borderRadius: '12px', background: 'var(--color-bg-element)', color: 'white' }}>
               <Film size={20} />
               <span>Catálogo</span>
             </Link>
-            <Link to="/my-movies" style={{ display: 'flex', alignItems: 'center', gap: '12px', padding: '12px 16px', borderRadius: '12px', color: 'var(--color-text-muted)' }}>
+            <Link data-help-target="my-movies" title="Meus Filmes: organize seu histórico" to="/my-movies" style={{ display: 'flex', alignItems: 'center', gap: '12px', padding: '12px 16px', borderRadius: '12px', color: 'var(--color-text-muted)' }}>
               <PlayCircle size={20} />
               <span>Meus Filmes</span>
             </Link>
-            <Link to="/friends" style={{ display: 'flex', alignItems: 'center', gap: '12px', padding: '12px 16px', borderRadius: '12px', color: 'var(--color-text-muted)' }}>
+            <Link data-help-target="community" title="Rede & Amigos: encontre pessoas e clubes" to="/friends" style={{ display: 'flex', alignItems: 'center', gap: '12px', padding: '12px 16px', borderRadius: '12px', color: 'var(--color-text-muted)' }}>
               <Users size={20} />
               <span>Rede & Amigos</span>
             </Link>
-            <Link to="/store" style={{ display: 'flex', alignItems: 'center', gap: '12px', padding: '12px 16px', borderRadius: '12px', color: '#ffd166' }}><Ticket size={20} /><span>Loja de Tickets</span></Link>
+            <Link data-help-target="store" title="Loja: personalize seu perfil com tickets" to="/store" style={{ display: 'flex', alignItems: 'center', gap: '12px', padding: '12px 16px', borderRadius: '12px', color: '#ffd166' }}><Ticket size={20} /><span>Loja de Tickets</span></Link>
             <Link to="/inbox" style={{ display: 'flex', alignItems: 'center', gap: '12px', padding: '12px 16px', borderRadius: '12px', color: 'var(--color-text-muted)' }}>
               <MessageSquare size={20} />
               <span>Mensagens</span>
@@ -297,7 +297,7 @@ function App() {
         )}
 
         {/* Main Content Area */}
-        <main className="main-content" style={{ position: 'relative' }}>
+        <main className="main-content" data-help-target="help" style={{ position: 'relative' }}>
           <Routes>
             <Route path="/" element={<CatalogHome />} />
             <Route path="/movie/:id" element={<MovieDetails />} />

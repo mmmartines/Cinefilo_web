@@ -106,7 +106,7 @@ export function ProfileHome() {
   }
 
   return (
-    <div className="animate-fade-in" style={{ padding: '0 16px', width: '100%' }}>
+    <div className="animate-fade-in" data-help-target="profile" style={{ padding: '0 16px', width: '100%' }}>
       
       <PageHeader 
         title={
@@ -116,7 +116,7 @@ export function ProfileHome() {
           </div>
         } 
         rightElement={
-          <button 
+          <button data-help-target="profile-actions"
             onClick={() => navigate('/settings')}
             style={{ padding: '12px', background: 'rgba(255,255,255,0.1)', borderRadius: '12px', cursor: 'pointer', color: 'white', border: 'none' }}
           >

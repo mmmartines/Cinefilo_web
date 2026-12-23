@@ -85,7 +85,7 @@ export function FeedHome() {
   };
 
   return (
-    <div className="animate-fade-in" style={{ padding: '0 16px' }}>
+    <div className="animate-fade-in" data-help-target="feed" style={{ padding: '0 16px' }}>
       <PageHeader 
         title="Feed Social 🌟" 
         subtitle="O que seus amigos e a comunidade estão assistindo e comentando."

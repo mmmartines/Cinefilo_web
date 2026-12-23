@@ -85,7 +85,7 @@ export function ClubsHome({ embedded = false }: { embedded?: boolean }) {
   };
 
   return (
-    <section className="animate-fade-in" style={{ width: '100%', padding: embedded ? 0 : '0 16px' }}>
+    <section className="animate-fade-in" data-help-target="clubs" style={{ width: '100%', padding: embedded ? 0 : '0 16px' }}>
       {!embedded && <PageHeader title="Clubes de cinema" subtitle="Crie um grupo ou entre usando um código de convite." />}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 320px), 1fr))', gap: '24px', alignItems: 'start' }}>
         <section className="glass-panel" aria-labelledby="club-action-title" style={{ padding: '20px', borderRadius: '16px' }}>

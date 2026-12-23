@@ -169,14 +169,14 @@ export function FriendsHome({ initialTab = 'friends' }: { initialTab?: FriendTab
   };
 
   return (
-    <div className="animate-fade-in" style={{ padding: '0 16px', width: '100%' }}>
+    <div className="animate-fade-in" data-help-target="community" style={{ padding: '0 16px', width: '100%' }}>
       <PageHeader 
         title="Sua Rede 🤝" 
         subtitle="Conecte-se com outros cinéfilos."
       />
 
       {/* Tabs */}
-      <div style={{ display: 'flex', gap: '16px', marginBottom: '32px', borderBottom: '1px solid var(--color-border)', paddingBottom: '16px', overflowX: 'auto', whiteSpace: 'nowrap' }}>
+      <div data-help-target="community-tabs" style={{ display: 'flex', gap: '16px', marginBottom: '32px', borderBottom: '1px solid var(--color-border)', paddingBottom: '16px', overflowX: 'auto', whiteSpace: 'nowrap' }}>
         <button 
           onClick={() => setActiveTab('friends')}
           style={{ 

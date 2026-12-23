@@ -223,7 +223,7 @@ export function MyMoviesHome() {
         />
 
         {/* Botões de Filtro */}
-      <div style={{ display: 'flex', gap: '32px', marginBottom: '32px', borderBottom: '1px solid var(--color-border)', paddingBottom: '16px' }}>
+      <div data-help-target="my-movies-tabs" style={{ display: 'flex', gap: '32px', marginBottom: '32px', borderBottom: '1px solid var(--color-border)', paddingBottom: '16px' }}>
         <button 
           onClick={() => setFilter('watched')}
           style={{ 
@@ -372,7 +372,7 @@ export function MyMoviesHome() {
       ) : movies.length === 0 ? (
         <EmptyState title={filter === 'watched' ? 'Você ainda não avaliou nenhum filme' : 'Sua lista de Quero Assistir está vazia'} description={filter === 'watched' ? 'Registre uma avaliação para construir seu histórico cinematográfico.' : 'Salve filmes do catálogo para encontrar tudo aqui depois.'} icon={<Film size={28} />} />
       ) : (
-        <div className="responsive-grid">
+        <div className="responsive-grid" data-help-target="my-movies-content">
           {movies.map((movie, idx) => (
             <MovieCard 
               key={movie.id || movie.movieId || idx} 
