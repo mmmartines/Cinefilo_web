@@ -7,6 +7,8 @@ import { PageHeader } from '../../../components/PageHeader';
 import { serverApiUrl } from '../../../config/runtime';
 import { ClubsHome } from '../../clubs/screens/ClubsHome';
 import { EmptyState } from '../../../components/EmptyState';
+import { ProfileAvatar } from '../../../components/ProfileAvatar';
+import { STORE_CATALOG as economyCatalog } from '../../../services/economy';
 
 type FriendTab = 'friends' | 'requests' | 'search' | 'clubs';
 
@@ -255,8 +257,9 @@ export function FriendsHome({ initialTab = 'friends' }: { initialTab?: FriendTab
               const avatar = friend.avatar_url || friend.avatar || friend.friend_avatar || 'https://i.pravatar.cc/150';
               const name = friend.name || friend.friend_name;
 
+              const backgroundItem = friend.equipped_cosmetics?.background && economyCatalog.find((item: any) => item.id === friend.equipped_cosmetics.background);
               return (
-                <div key={friendId} className="glass-panel" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '16px 24px', borderRadius: '16px', gap: '16px', border: borderStyle, position: 'relative' }}>
+                <div key={friendId} className="glass-panel" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '16px 24px', borderRadius: '16px', gap: '16px', border: borderStyle, position: 'relative', background: backgroundItem?.preview.secondaryColor || undefined }}>
                   {index < 3 && (
                     <div style={{ position: 'absolute', top: '-12px', left: '-12px', width: '32px', height: '32px', background: 'var(--color-bg-element)', borderRadius: '50%', display: 'flex', justifyContent: 'center', alignItems: 'center', border: borderStyle, zIndex: 1 }}>
                        <Trophy size={16} color={index === 0 ? '#FFD700' : index === 1 ? '#C0C0C0' : '#CD7F32'} />
@@ -266,7 +269,7 @@ export function FriendsHome({ initialTab = 'friends' }: { initialTab?: FriendTab
                     {index + 1}º
                   </div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '16px', flex: 1, minWidth: 0 }}>
-                    <img src={avatar} alt={name} style={{ width: '56px', height: '56px', borderRadius: 'var(--radius-full)', border: borderStyle, objectFit: 'cover', flexShrink: 0 }} />
+                    <ProfileAvatar sources={[avatar]} alt={name} size={58} equipped={friend.equipped_cosmetics} />
                     <div style={{ flex: 1, minWidth: 0 }}>
                       <h3 style={{ fontSize: '18px', fontWeight: 'bold', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', color: isMe ? 'var(--color-primary)' : 'white' }}>
                         {name} {isMe && <span style={{ fontSize: '12px', color: 'var(--color-primary)', fontWeight: 'normal' }}>(Você)</span>}
@@ -293,7 +296,7 @@ export function FriendsHome({ initialTab = 'friends' }: { initialTab?: FriendTab
             requests.map(req => (
               <div key={req.id} className="glass-panel" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '16px 24px', borderRadius: '16px' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
-                  <img src={req.sender_avatar || 'https://i.pravatar.cc/150'} alt={req.sender_name} style={{ width: '56px', height: '56px', borderRadius: 'var(--radius-full)', border: '2px solid var(--color-border)' }} />
+                  <ProfileAvatar sources={[req.sender_avatar]} alt={req.sender_name} size={58} equipped={req.sender_cosmetics} />
                   <div>
                     <h3 style={{ fontSize: '18px', fontWeight: 'bold' }}>{req.sender_name}</h3>
                   </div>

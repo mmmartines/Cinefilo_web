@@ -6,6 +6,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { PageHeader } from '../../../components/PageHeader';
 import { EmptyState } from '../../../components/EmptyState';
 import { MessageSquare } from 'lucide-react';
+import { ProfileAvatar } from '../../../components/ProfileAvatar';
 
 export function InboxHome() {
   const [chatRooms, setChatRooms] = useState<any[]>([]);
@@ -168,7 +169,7 @@ export function InboxHome() {
                   const isMe = msg.user_id === currentUser?.id;
                   return (
                     <div key={msg.id} style={{ alignSelf: isMe ? 'flex-end' : 'flex-start', display: 'flex', flexDirection: isMe ? 'row-reverse' : 'row', gap: '12px', maxWidth: '75%' }}>
-                      <img src={msg.user_avatar || 'https://i.pravatar.cc/150'} style={{ width: '32px', height: '32px', borderRadius: '16px' }} />
+                      <ProfileAvatar sources={[msg.user_avatar]} alt={msg.user_name || 'Usuário'} size={38} equipped={msg.user_cosmetics} />
                       <div>
                         <span style={{ fontSize: '12px', color: 'var(--color-text-muted)', marginBottom: '4px', display: 'block', textAlign: isMe ? 'right' : 'left' }}>
                           {isMe ? 'Você' : msg.user_name}

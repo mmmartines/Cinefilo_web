@@ -5,6 +5,7 @@ import { PageHeader } from '../../../components/PageHeader';
 import { database } from '../../../services/database';
 import { ChevronRight, User, Camera, ShieldAlert, Lock, Mail, Loader2 } from 'lucide-react';
 import { serverApiUrl } from '../../../config/runtime';
+import { ProfileAvatar } from '../../../components/ProfileAvatar';
 
 export function SettingsHome() {
   const navigate = useNavigate();
@@ -144,11 +145,7 @@ export function SettingsHome() {
         {/* Avatar Section */}
         <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', marginBottom: '32px' }}>
           <div style={{ position: 'relative', width: '100px', height: '100px', borderRadius: '50%', backgroundColor: 'var(--color-border)', display: 'flex', justifyContent: 'center', alignItems: 'center', marginBottom: '16px' }}>
-             {userProfile.avatar_url ? (
-               <img src={userProfile.avatar_url} alt="Avatar" style={{ width: '100%', height: '100%', borderRadius: '50%', objectFit: 'cover' }} />
-             ) : (
-               <User size={40} color="var(--color-text-muted)" />
-             )}
+             <ProfileAvatar sources={[userProfile.avatar_url]} alt="Avatar" size={100} equipped={userProfile.equipped_cosmetics} />
              {userProvider === 'google' ? (
                <div style={{ position: 'absolute', bottom: 0, right: 0, background: '#FAFAFA', width: '32px', height: '32px', borderRadius: '50%', display: 'flex', justifyContent: 'center', alignItems: 'center', border: '2px solid var(--color-bg-element)' }}>
                  <img src="https://cdn-icons-png.flaticon.com/512/2991/2991148.png" alt="Google" style={{ width: '16px', height: '16px' }} />

@@ -1,5 +1,6 @@
 import { Star, Trophy, Medal, Smile, Heart, ThumbsUp, Frown } from 'lucide-react';
 import { useState } from 'react';
+import { ProfileAvatar } from './ProfileAvatar';
 
 // Helpers
 const getReactionIcon = (type: string) => {
@@ -30,11 +31,7 @@ export function PostCard({ post, currentUser, onReact }: { post: any, currentUse
       
       {/* Header do Post: Usuário */}
       <div style={{ display: 'flex', alignItems: 'center', gap: '16px', marginBottom: '16px' }}>
-        <img 
-          src={post.user_avatar || 'https://i.pravatar.cc/150'} 
-          alt={post.user_name} 
-          style={{ width: '48px', height: '48px', borderRadius: 'var(--radius-full)', border: '2px solid var(--color-primary)' }}
-        />
+        <ProfileAvatar sources={[post.user_avatar]} alt={post.user_name} size={52} equipped={post.user_cosmetics} />
         <div>
           <h4 style={{ fontWeight: 'bold', fontSize: '16px' }}>
             {post.user_name}

@@ -6,6 +6,7 @@ import { database } from '../../../services/database';
 import { MovieCard } from '../../../components/MovieCard';
 import { serverApiUrl } from '../../../config/runtime';
 import { EmptyState } from '../../../components/EmptyState';
+import { ProfileAvatar } from '../../../components/ProfileAvatar';
 
 export function FriendProfile() {
   const { id } = useParams();
@@ -116,11 +117,7 @@ export function FriendProfile() {
         <div style={{ display: 'flex', flexDirection: 'column', gap: '16px', maxWidth: '600px', margin: '0 auto' }}>
           
           <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', marginBottom: '16px' }}>
-            <img 
-              src={friend.avatar_url || 'https://i.pravatar.cc/150'} 
-              alt="Avatar" 
-              style={{ width: '120px', height: '120px', borderRadius: '50%', border: '4px solid var(--color-primary)', objectFit: 'cover', marginBottom: '16px' }}
-            />
+            <ProfileAvatar sources={[friend.avatar_url]} alt="Avatar" size={132} equipped={friend.equipped_cosmetics} />
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', background: 'rgba(255,255,255,0.05)', padding: '8px 16px', borderRadius: '24px', border: '1px solid var(--color-border)' }}>
               <AtSign size={16} color="var(--color-text-muted)" />
               <span style={{ color: 'white', fontWeight: 'bold' }}>{friend.nickname || friend.tag}</span>
