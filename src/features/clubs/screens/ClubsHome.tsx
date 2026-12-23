@@ -12,7 +12,7 @@ interface Club {
   members?: string[];
 }
 
-export function ClubsHome() {
+export function ClubsHome({ embedded = false }: { embedded?: boolean }) {
   const [clubs, setClubs] = useState<Club[]>([]);
   const [clubName, setClubName] = useState('');
   const [description, setDescription] = useState('');
@@ -84,8 +84,8 @@ export function ClubsHome() {
   };
 
   return (
-    <section className="animate-fade-in" style={{ width: '100%', padding: '0 16px' }}>
-      <PageHeader title="Clubes de cinema" subtitle="Crie um grupo ou entre usando um código de convite." />
+    <section className="animate-fade-in" style={{ width: '100%', padding: embedded ? 0 : '0 16px' }}>
+      {!embedded && <PageHeader title="Clubes de cinema" subtitle="Crie um grupo ou entre usando um código de convite." />}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 320px), 1fr))', gap: '24px', alignItems: 'start' }}>
         <section className="glass-panel" aria-labelledby="club-action-title" style={{ padding: '20px', borderRadius: '16px' }}>
           <h2 id="club-action-title" style={{ marginTop: 0 }}>Clubes</h2>

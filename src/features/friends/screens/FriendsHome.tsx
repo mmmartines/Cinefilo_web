@@ -5,8 +5,9 @@ import { database } from '../../../services/database';
 import { useNavigate } from 'react-router-dom';
 import { PageHeader } from '../../../components/PageHeader';
 import { serverApiUrl } from '../../../config/runtime';
+import { ClubsHome } from '../../clubs/screens/ClubsHome';
 
-type FriendTab = 'friends' | 'requests' | 'search';
+type FriendTab = 'friends' | 'requests' | 'search' | 'clubs';
 
 export function FriendsHome({ initialTab = 'friends' }: { initialTab?: FriendTab }) {
   const [activeTab, setActiveTab] = useState<FriendTab>(initialTab);
@@ -205,6 +206,17 @@ export function FriendsHome({ initialTab = 'friends' }: { initialTab?: FriendTab
         >
           <Search size={20} /> Buscar Usuários
         </button>
+        <button
+          onClick={() => setActiveTab('clubs')}
+          aria-pressed={activeTab === 'clubs'}
+          style={{
+            display: 'flex', alignItems: 'center', gap: '8px',
+            fontSize: '16px', fontWeight: 'bold',
+            color: activeTab === 'clubs' ? 'var(--color-primary)' : 'var(--color-text-muted)'
+          }}
+        >
+          <Users size={20} /> Clubes
+        </button>
       </div>
 
       {/* Listas */}
@@ -271,6 +283,8 @@ export function FriendsHome({ initialTab = 'friends' }: { initialTab?: FriendTab
               );
             })
           )
+        ) : activeTab === 'clubs' ? (
+          <ClubsHome embedded />
         ) : activeTab === 'requests' ? (
           requests.length === 0 ? (
             <div style={{ textAlign: 'center', padding: '32px', color: 'var(--color-text-muted)' }}>Nenhum pedido de amizade pendente.</div>

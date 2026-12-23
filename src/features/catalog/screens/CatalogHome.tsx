@@ -1,15 +1,17 @@
 import { useEffect, useState, useRef } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { PageHeader } from '../../../components/PageHeader';
 import { getTrendingMovies, getUpcomingMovies, fetchFilteredMovies, getGenres, getWatchProviders } from '../../../services/api';
 import { MovieCard } from '../../../components/MovieCard';
 import { supabase } from '../../../services/supabase';
 import { database } from '../../../services/database';
-import { Search, SlidersHorizontal, X, Loader2 } from 'lucide-react';
+import { Search, SlidersHorizontal, X, Loader2, Dices } from 'lucide-react';
 import { CinemasMap } from './CinemasMap';
 
 type Tab = 'trending' | 'upcoming' | 'cinemas';
 
 export function CatalogHome() {
+  const navigate = useNavigate();
   const [movies, setMovies] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
@@ -319,6 +321,31 @@ export function CatalogHome() {
           </div>
         </div>
       )}
+
+      <button
+        type="button"
+        aria-label="Abrir roleta de filmes"
+        title="Roleta de filmes"
+        onClick={() => navigate('/roulette')}
+        style={{
+          position: 'fixed',
+          right: '24px',
+          bottom: 'calc(env(safe-area-inset-bottom, 0px) + 88px)',
+          zIndex: 50,
+          width: '60px',
+          height: '60px',
+          display: 'grid',
+          placeItems: 'center',
+          borderRadius: '50%',
+          border: '1px solid rgba(255,255,255,.2)',
+          background: 'var(--color-primary)',
+          color: '#fff',
+          boxShadow: '0 8px 24px rgba(229,9,20,.35)',
+          cursor: 'pointer',
+        }}
+      >
+        <Dices size={26} aria-hidden="true" />
+      </button>
     </div>
   );
 }

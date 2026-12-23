@@ -1,6 +1,6 @@
 import { BrowserRouter as Router, Routes, Route, Link } from 'react-router-dom';
 import { useEffect, useState } from 'react';
-import { Film, User, Compass, LogOut, Users, MessageSquare, PlayCircle, Bot, Trophy, Dices, Menu, X, Ticket } from 'lucide-react';
+import { Film, User, Compass, LogOut, Users, MessageSquare, PlayCircle, Bot, Trophy, Menu, X, Ticket } from 'lucide-react';
 import { supabase } from './services/supabase';
 import { database } from './services/database';
 import { CatalogHome } from './features/catalog/screens/CatalogHome';
@@ -22,7 +22,6 @@ import { RouletteScreen } from './features/catalog/screens/RouletteScreen';
 import { MatchScreen } from './features/friends/screens/MatchScreen';
 import { WrappedScreen } from './features/stats/screens/WrappedScreen';
 import { serverApiUrl } from './config/runtime';
-import { ClubsHome } from './features/clubs/screens/ClubsHome';
 import { StoreHome } from './features/store/screens/StoreHome';
 
 function NotFoundPage() {
@@ -182,15 +181,10 @@ function App() {
               <PlayCircle size={20} />
               <span>Meus Filmes</span>
             </Link>
-            <Link to="/roulette" style={{ display: 'flex', alignItems: 'center', gap: '12px', padding: '12px 16px', borderRadius: '12px', color: 'var(--color-text-muted)' }}>
-              <Dices size={20} />
-              <span>Roleta de Filmes</span>
-            </Link>
             <Link to="/friends" style={{ display: 'flex', alignItems: 'center', gap: '12px', padding: '12px 16px', borderRadius: '12px', color: 'var(--color-text-muted)' }}>
               <Users size={20} />
               <span>Rede & Amigos</span>
             </Link>
-            <Link to="/clubs" style={{ display: 'flex', alignItems: 'center', gap: '12px', padding: '12px 16px', borderRadius: '12px', color: 'var(--color-text-muted)' }}><Users size={20} /><span>Clubes</span></Link>
             <Link to="/store" style={{ display: 'flex', alignItems: 'center', gap: '12px', padding: '12px 16px', borderRadius: '12px', color: '#ffd166' }}><Ticket size={20} /><span>Loja de Tickets</span></Link>
             <Link to="/inbox" style={{ display: 'flex', alignItems: 'center', gap: '12px', padding: '12px 16px', borderRadius: '12px', color: 'var(--color-text-muted)' }}>
               <MessageSquare size={20} />
@@ -267,15 +261,10 @@ function App() {
                   <PlayCircle size={28} />
                   <span>Meus Filmes</span>
                 </Link>
-                <Link onClick={() => setIsMobileMenuOpen(false)} to="/roulette" style={{ display: 'flex', alignItems: 'center', gap: '16px', padding: '16px', borderRadius: '16px', background: 'rgba(255,255,255,0.05)', color: 'white', fontSize: '18px' }}>
-                  <Dices size={28} />
-                  <span>Roleta de Filmes</span>
-                </Link>
                 <Link onClick={() => setIsMobileMenuOpen(false)} to="/feed" style={{ display: 'flex', alignItems: 'center', gap: '16px', padding: '16px', borderRadius: '16px', background: 'rgba(255,255,255,0.05)', color: 'white', fontSize: '18px' }}>
                   <Compass size={28} />
                   <span>Feed Social</span>
                 </Link>
-                <Link onClick={() => setIsMobileMenuOpen(false)} to="/clubs" style={{ display: 'flex', alignItems: 'center', gap: '16px', padding: '16px', borderRadius: '16px', background: 'rgba(255,255,255,0.05)', color: 'white', fontSize: '18px' }}><Users size={28} /><span>Clubes</span></Link>
                 <Link onClick={() => setIsMobileMenuOpen(false)} to="/store" style={{ display: 'flex', alignItems: 'center', gap: '16px', padding: '16px', borderRadius: '16px', background: 'rgba(255,209,102,0.1)', color: '#ffd166', fontSize: '18px' }}><Ticket size={28} /><span>Loja de Tickets</span></Link>
                 <Link onClick={() => setIsMobileMenuOpen(false)} to="/journey" style={{ display: 'flex', alignItems: 'center', gap: '16px', padding: '16px', borderRadius: '16px', background: 'rgba(255, 215, 0, 0.1)', color: '#FFD700', fontSize: '18px' }}>
                   <Trophy size={28} />
@@ -308,7 +297,7 @@ function App() {
             <Route path="/inbox" element={<InboxHome />} />
             <Route path="/chat/:id" element={<InboxHome />} />
             <Route path="/list/:id" element={<MyMoviesHome />} />
-            <Route path="/clubs" element={<ClubsHome />} />
+            <Route path="/clubs" element={<FriendsHome initialTab="clubs" />} />
             <Route path="/store" element={<StoreHome />} />
             <Route path="/feed" element={<FeedHome />} />
             <Route path="/ai" element={<AiChatHome />} />
