@@ -1,5 +1,4 @@
 import { useEffect, useState, useRef } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { PageHeader } from '../../../components/PageHeader';
 import { getTrendingMovies, getUpcomingMovies, fetchFilteredMovies, getGenres, getWatchProviders } from '../../../services/api';
 import { MovieCard } from '../../../components/MovieCard';
@@ -7,11 +6,11 @@ import { supabase } from '../../../services/supabase';
 import { database } from '../../../services/database';
 import { Search, SlidersHorizontal, X, Loader2, Dices } from 'lucide-react';
 import { CinemasMap } from './CinemasMap';
+import { RouletteScreen } from './RouletteScreen';
 
-type Tab = 'trending' | 'upcoming' | 'cinemas';
+type Tab = 'trending' | 'upcoming' | 'cinemas' | 'roulette';
 
 export function CatalogHome() {
-  const navigate = useNavigate();
   const [movies, setMovies] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
@@ -80,6 +79,11 @@ export function CatalogHome() {
     const controller = new AbortController();
     
     const delayDebounceFn = setTimeout(async () => {
+      if (activeTab === 'roulette') {
+        setLoading(false);
+        setLoadingMore(false);
+        return;
+      }
       try {
         if (page === 1) setCatalogError('');
         if (page === 1) {
@@ -155,7 +159,7 @@ export function CatalogHome() {
         subtitle="Descubra o que o mundo está assistindo." 
       />
 
-      <div style={{ display: 'flex', gap: '12px', marginBottom: '24px' }}>
+      {activeTab !== 'roulette' && <div style={{ display: 'flex', gap: '12px', marginBottom: '24px' }}>
         <div style={{ flex: 1, display: 'flex', alignItems: 'center', background: 'var(--color-border)', borderRadius: '12px', padding: '0 16px', height: '48px' }}>
           <Search size={20} color="var(--color-text-muted)" style={{ marginRight: '12px' }} />
           <input
@@ -182,10 +186,10 @@ export function CatalogHome() {
             </span>
           )}
         </button>
-      </div>
+      </div>}
 
       {!isFiltering && (
-        <div style={{ display: 'flex', gap: '16px', marginBottom: '32px', borderBottom: '1px solid var(--color-border)', paddingBottom: '16px' }}>
+        <div role="tablist" aria-label="Seções do catálogo" style={{ display: 'flex', flexWrap: 'wrap', gap: '10px', marginBottom: '24px', borderBottom: '1px solid var(--color-border)', paddingBottom: '16px' }}>
           <button onClick={() => setActiveTab('trending')} style={{ fontSize: '16px', fontWeight: 'bold', color: activeTab === 'trending' ? 'var(--color-primary)' : 'var(--color-text-muted)', background: 'none', border: 'none', cursor: 'pointer' }}>
             Em Alta 🔥
           </button>
@@ -195,10 +199,15 @@ export function CatalogHome() {
           <button onClick={() => setActiveTab('cinemas')} style={{ fontSize: '16px', fontWeight: 'bold', color: activeTab === 'cinemas' ? 'var(--color-primary)' : 'var(--color-text-muted)', background: 'none', border: 'none', cursor: 'pointer' }}>
             Cinemas Próximos 📍
           </button>
+          <button role="tab" aria-selected={activeTab === 'roulette'} onClick={() => setActiveTab('roulette')} style={{ display: 'inline-flex', alignItems: 'center', gap: '7px', minHeight: '42px', padding: '9px 14px', borderRadius: '999px', fontSize: '15px', fontWeight: 700, color: activeTab === 'roulette' ? '#fff' : 'var(--color-text-muted)', background: activeTab === 'roulette' ? 'var(--color-primary)' : 'var(--color-bg-element)', border: `1px solid ${activeTab === 'roulette' ? 'var(--color-primary)' : 'var(--color-border)'}`, cursor: 'pointer' }}>
+            <Dices size={18} aria-hidden="true" /> Roleta
+          </button>
         </div>
       )}
 
-      {activeTab === 'cinemas' ? (
+      {activeTab === 'roulette' ? (
+        <RouletteScreen embedded />
+      ) : activeTab === 'cinemas' ? (
         <CinemasMap />
       ) : loading ? (
         <div style={{ display: 'flex', justifyContent: 'center', padding: '64px' }}>
@@ -322,30 +331,6 @@ export function CatalogHome() {
         </div>
       )}
 
-      <button
-        type="button"
-        aria-label="Abrir roleta de filmes"
-        title="Roleta de filmes"
-        onClick={() => navigate('/roulette')}
-        style={{
-          position: 'fixed',
-          right: '24px',
-          bottom: 'calc(env(safe-area-inset-bottom, 0px) + 88px)',
-          zIndex: 50,
-          width: '60px',
-          height: '60px',
-          display: 'grid',
-          placeItems: 'center',
-          borderRadius: '50%',
-          border: '1px solid rgba(255,255,255,.2)',
-          background: 'var(--color-primary)',
-          color: '#fff',
-          boxShadow: '0 8px 24px rgba(229,9,20,.35)',
-          cursor: 'pointer',
-        }}
-      >
-        <Dices size={26} aria-hidden="true" />
-      </button>
     </div>
   );
 }

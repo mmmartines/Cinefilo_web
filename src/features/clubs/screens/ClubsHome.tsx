@@ -89,9 +89,9 @@ export function ClubsHome({ embedded = false }: { embedded?: boolean }) {
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 320px), 1fr))', gap: '24px', alignItems: 'start' }}>
         <section className="glass-panel" aria-labelledby="club-action-title" style={{ padding: '20px', borderRadius: '16px' }}>
           <h2 id="club-action-title" style={{ marginTop: 0 }}>Clubes</h2>
-          <div role="group" aria-label="Ação de clube" style={{ display: 'flex', gap: '8px', marginBottom: '20px' }}>
-            <button type="button" aria-pressed={mode === 'join'} onClick={() => setMode('join')} className="secondary-button">Entrar</button>
-            <button type="button" aria-pressed={mode === 'create'} onClick={() => setMode('create')} className="secondary-button">Criar</button>
+          <div role="group" aria-label="Ação de clube" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px', marginBottom: '20px' }}>
+            <button type="button" aria-pressed={mode === 'join'} onClick={() => setMode('join')} style={{ minHeight: '44px', padding: '8px 10px', borderRadius: '10px', border: `1px solid ${mode === 'join' ? 'var(--color-primary)' : 'var(--color-border)'}`, background: mode === 'join' ? 'rgba(229,9,20,.12)' : 'var(--color-bg-element)', color: mode === 'join' ? 'var(--color-primary)' : 'var(--color-text-main)', fontWeight: 700, cursor: 'pointer' }}>Entrar com código</button>
+            <button type="button" aria-pressed={mode === 'create'} onClick={() => setMode('create')} style={{ minHeight: '44px', padding: '8px 10px', borderRadius: '10px', border: `1px solid ${mode === 'create' ? 'var(--color-primary)' : 'var(--color-border)'}`, background: mode === 'create' ? 'var(--color-primary)' : 'var(--color-bg-element)', color: '#fff', fontWeight: 700, cursor: 'pointer' }}>Criar clube</button>
           </div>
           <form onSubmit={submit} style={{ display: 'grid', gap: '14px' }}>
             {mode === 'join' ? (

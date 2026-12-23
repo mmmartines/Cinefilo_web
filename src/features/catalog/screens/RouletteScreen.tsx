@@ -4,7 +4,7 @@ import { fetchFilteredMovies } from '../../../services/api';
 import { Dices, Shuffle } from 'lucide-react';
 import { PageHeader } from '../../../components/PageHeader';
 
-export function RouletteScreen() {
+export function RouletteScreen({ embedded = false }: { embedded?: boolean }) {
   const navigate = useNavigate();
   const [movie, setMovie] = useState<any>(null);
   const [isSpinning, setIsSpinning] = useState(false);
@@ -26,6 +26,8 @@ export function RouletteScreen() {
           setMovie(selectedMovie);
           setIsSpinning(false);
         }, 1500);
+      } else {
+        setIsSpinning(false);
       }
     } catch (e) {
       console.error(e);
@@ -34,12 +36,12 @@ export function RouletteScreen() {
   };
 
   return (
-    <div className="animate-fade-in" style={{ padding: '0 16px', width: '100%', paddingBottom: '100px', display: 'flex', flexDirection: 'column' }}>
+    <div className="animate-fade-in" style={{ padding: embedded ? '0 0 24px' : '0 16px', width: '100%', minHeight: embedded ? '60vh' : undefined, paddingBottom: embedded ? '24px' : '100px', display: 'flex', flexDirection: 'column' }}>
       
-      <PageHeader 
+      {!embedded && <PageHeader
         title="O que assistir hoje? 🎲" 
         subtitle="Gire a roleta e deixe o destino escolher."
-      />
+      />}
 
       <div style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '0 24px', paddingBottom: '100px' }}>
         {!movie ? (
