@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useState, type CSSProperties } from 'react';
-import { Check, Film, Loader2, RefreshCw, ShoppingBag, Sparkles, Ticket, WifiOff, X } from 'lucide-react';
+import { Check, Loader2, RefreshCw, ShoppingBag, Sparkles, Ticket, WifiOff, X } from 'lucide-react';
 import { PageHeader } from '../../../components/PageHeader';
 import { economyService, type StoreItem, type StoreSlot, type TicketWallet } from '../../../services/economy';
 import './StoreHome.css';
 import { EmptyState } from '../../../components/EmptyState';
+import { StoreArtwork } from '../../../components/StoreArtwork';
 
 const SLOT_NAMES: Record<StoreSlot, string> = {
   frame: 'Molduras', background: 'Fundos', accent: 'Acentos', animation: 'Animações', title: 'Títulos',
@@ -113,10 +114,8 @@ export function StoreHome() {
             const busy = busyItem === item.id;
             return (
               <article key={item.id} className="store-card">
-                <div className={`store-preview store-preview-${item.slot}`} style={{ '--preview-main': item.preview.color, '--preview-secondary': item.preview.secondaryColor } as CSSProperties} aria-hidden="true">
-                  <span className="store-preview-orbit" />
-                  <span className="store-preview-icon">{item.slot === 'frame' ? <Film size={31} /> : <Sparkles size={27} />}</span>
-                  {item.preview.effect === 'glow' && <span className="store-preview-glow" />}
+                <div className={`store-preview store-preview-${item.slot}`} style={{ '--preview-main': item.preview.color, '--preview-secondary': item.preview.secondaryColor } as CSSProperties}>
+                  <StoreArtwork item={item} />
                 </div>
                 <div className="store-card-content">
                   <div className="store-card-title"><h3>{item.name}</h3><span className={`store-rarity rarity-${item.rarity}`}>{RARITY_NAMES[item.rarity]}</span></div>

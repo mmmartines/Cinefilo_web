@@ -1,6 +1,7 @@
 import { Star, Trophy, Medal, Smile, Heart, ThumbsUp, Frown } from 'lucide-react';
 import { useState } from 'react';
 import { ProfileAvatar } from './ProfileAvatar';
+import { STORE_CATALOG } from '../services/economy';
 
 // Helpers
 const getReactionIcon = (type: string) => {
@@ -27,7 +28,7 @@ export function PostCard({ post, currentUser, onReact }: { post: any, currentUse
   const isSpoilerHidden = post.has_spoiler && !showSpoiler;
 
   return (
-    <div className="glass-panel" style={{ padding: '24px', borderRadius: '16px', marginBottom: '24px' }}>
+    <div className="glass-panel" style={{ padding: '24px', borderRadius: '16px', marginBottom: '24px', background: STORE_CATALOG.find((item) => item.id === post.user_cosmetics?.background)?.preview.secondaryColor || undefined }}>
       
       {/* Header do Post: Usuário */}
       <div style={{ display: 'flex', alignItems: 'center', gap: '16px', marginBottom: '16px' }}>

@@ -17,7 +17,6 @@ export function ProfileAvatar({ sources, alt, size = 72, equipped = {}, catalog 
   const frame = item('frame');
   const background = item('background');
   const accent = item('accent');
-  const animation = item('animation');
   const outerStyle: CSSProperties = {
     width: size,
     height: size,
@@ -25,16 +24,16 @@ export function ProfileAvatar({ sources, alt, size = 72, equipped = {}, catalog 
     display: 'grid',
     placeItems: 'center',
     flexShrink: 0,
-    overflow: 'hidden',
-    borderRadius: Math.max(14, Math.round(size * 0.22)),
-    background: background?.preview.secondaryColor || 'var(--color-bg-element)',
-    border: `${Math.max(2, Math.round(size * 0.035))}px solid ${frame?.preview.color || accent?.preview.color || 'var(--color-border-strong)'}`,
-    boxShadow: animation?.preview.effect === 'glow' ? `0 0 20px ${animation.preview.color}66` : '0 6px 16px rgba(0,0,0,.3)',
+    overflow: 'visible',
+    borderRadius: 0,
+    background: 'transparent',
+    border: 'none',
+    boxShadow: 'none',
   };
   return (
     <span className={className} style={outerStyle} title={frame || background ? 'Personalização equipada' : undefined}>
-      {background?.preview.effect === 'sparkle' && <Sparkles size={Math.max(14, Math.round(size * .22))} color={background.preview.color} style={{ position: 'absolute', top: 7, right: 7 }} aria-hidden="true" />}
-      <UserAvatar sources={sources} alt={alt} size={Math.round(size * .68)} style={{ border: `2px solid ${frame?.preview.color || accent?.preview.color || 'rgba(255,255,255,.35)'}`, position: 'relative', zIndex: 1 }} />
+      {background?.preview.effect === 'sparkle' && <Sparkles size={Math.max(14, Math.round(size * .22))} color={background.preview.color} style={{ position: 'absolute', top: 1, right: 1, zIndex: 2 }} aria-hidden="true" />}
+      <UserAvatar sources={sources} alt={alt} size={Math.round(size * .8)} style={{ border: `${Math.max(2, Math.round(size * .035))}px solid ${frame?.preview.color || accent?.preview.color || 'rgba(255,255,255,.35)'}`, position: 'relative', zIndex: 1 }} />
     </span>
   );
 }
