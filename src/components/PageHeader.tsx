@@ -14,7 +14,7 @@ export function PageHeader({ title, subtitle, showBackButton = false, onBack, ri
   const navigate = useNavigate();
 
   return (
-    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '32px', paddingTop: '24px' }}>
+    <header style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '24px', marginBottom: '32px', paddingTop: '24px' }}>
       <div style={{ display: 'flex', gap: '16px', alignItems: 'center' }}>
         {showBackButton && (
           <button 
@@ -25,7 +25,7 @@ export function PageHeader({ title, subtitle, showBackButton = false, onBack, ri
           </button>
         )}
         <div>
-          <h1 style={{ fontSize: '32px', fontWeight: 'bold', margin: 0, lineHeight: 1.2 }}>{title}</h1>
+          <h1 style={{ fontSize: 'clamp(26px, 3vw, 32px)', fontWeight: '800', margin: 0, lineHeight: 1.2 }}>{title}</h1>
           {subtitle && (
             <p style={{ color: 'var(--color-text-muted)', fontSize: '18px', marginTop: '4px', margin: '4px 0 0 0' }}>
               {subtitle}
@@ -38,6 +38,6 @@ export function PageHeader({ title, subtitle, showBackButton = false, onBack, ri
           {rightElement}
         </div>
       )}
-    </div>
+    </header>
   );
 }

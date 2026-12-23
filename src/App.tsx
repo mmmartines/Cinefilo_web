@@ -23,6 +23,7 @@ import { MatchScreen } from './features/friends/screens/MatchScreen';
 import { WrappedScreen } from './features/stats/screens/WrappedScreen';
 import { serverApiUrl } from './config/runtime';
 import { StoreHome } from './features/store/screens/StoreHome';
+import { UserAvatar } from './components/UserAvatar';
 
 function NotFoundPage() {
   return (
@@ -67,6 +68,7 @@ function App() {
   const [needsNickname, setNeedsNickname] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [appUserStats, setAppUserStats] = useState<any>(null);
+  const [avatarSources, setAvatarSources] = useState<string[]>([]);
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data: { session } }) => {
@@ -85,11 +87,15 @@ function App() {
   const handleSession = async (session: any) => {
     if (!session) {
       setSession(null);
+      setAvatarSources([]);
       setLoadingAuth(false);
       return;
     }
     
     setSession(session);
+    const metadata = session.user.user_metadata || {};
+    const localUser = await database.getCurrentUser();
+    setAvatarSources([localUser?.avatar_url, metadata.avatar_url, metadata.picture].filter((value): value is string => typeof value === 'string' && value.length > 0));
     
     // Check nickname
     try {
@@ -98,6 +104,10 @@ function App() {
       });
       if (response.ok) {
         const apiData = await response.json();
+        const remoteAvatar = apiData.data?.avatar_url;
+        if (typeof remoteAvatar === 'string' && remoteAvatar) {
+          setAvatarSources((current) => [...new Set([...current, remoteAvatar])]);
+        }
         const remoteNickname = apiData.data?.nickname || apiData.data?.tag || apiData.nickname || apiData.tag;
         if (!remoteNickname) {
           setNeedsNickname(true);
@@ -160,7 +170,7 @@ function App() {
           </div>
           
           <div style={{ display: 'flex', alignItems: 'center', gap: '12px', padding: '16px', background: 'var(--color-bg-element)', borderRadius: '16px', border: '1px solid var(--color-border)', marginBottom: '24px' }}>
-            <img src={session?.user?.user_metadata?.avatar_url || 'https://i.pravatar.cc/150?img=68'} alt="User" style={{ width: '48px', height: '48px', borderRadius: '24px', objectFit: 'cover' }} />
+            <UserAvatar key={avatarSources.join('|')} sources={avatarSources} alt="Foto de perfil" size={48} style={{ borderRadius: '24px' }} />
             <div style={{ overflow: 'hidden' }}>
               <p style={{ fontWeight: 'bold', fontSize: '14px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                 {(session?.user?.user_metadata?.full_name || 'Cinéfilo').split(' ')[0]}

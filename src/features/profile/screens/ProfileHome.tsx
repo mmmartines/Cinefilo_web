@@ -7,6 +7,7 @@ import { supabase } from '../../../services/supabase';
 import { database } from '../../../services/database';
 import { useNavigate } from 'react-router-dom';
 import { economyService, type TicketWallet } from '../../../services/economy';
+import { UserAvatar } from '../../../components/UserAvatar';
 
 export function ProfileHome() {
   const [activeTab, setActiveTab] = useState<'resumo' | 'atividades'>('resumo');
@@ -33,13 +34,14 @@ export function ProfileHome() {
         return;
       }
       
-      setProfile({
-        name: session.user.user_metadata?.full_name || 'Cinéfilo',
-        avatar: session.user.user_metadata?.avatar_url || 'https://i.pravatar.cc/150?img=68'
-      });
-
       // Envia ao servidor filmes já salvos neste navegador antes de buscar o feed pessoal.
       await database.fullSync(session.user.id);
+      const localUser = await database.getCurrentUser();
+      const storedAvatar = localUser?.avatar_url || localStorage.getItem('@cinefilo_avatar') || '';
+      setProfile({
+        name: localUser?.name || session.user.user_metadata?.full_name || 'Cinéfilo',
+        avatar: storedAvatar || session.user.user_metadata?.avatar_url || session.user.user_metadata?.picture || ''
+      });
       
       const userStats = await database.getUserStats(session.user.id);
       setStats(userStats);
@@ -108,7 +110,7 @@ export function ProfileHome() {
       <PageHeader 
         title={
           <div style={{ display: 'flex', alignItems: 'center', gap: '16px', borderRadius: 16, padding: '8px 12px', background: equippedCosmetic('background')?.preview.secondaryColor || 'transparent' }}>
-            <img src={profile?.avatar || 'https://i.pravatar.cc/150?img=68'} alt="Avatar" style={{ width: '56px', height: '56px', borderRadius: '28px', objectFit: 'cover', border: `3px solid ${equippedCosmetic('frame')?.preview.color || 'var(--color-primary)'}` }} />
+            <UserAvatar key={profile?.avatar || 'empty-avatar'} sources={[profile?.avatar]} alt="Foto de perfil" size={56} style={{ border: `3px solid ${equippedCosmetic('frame')?.preview.color || 'var(--color-primary)'}` }} />
             <span>{profile?.name || ''}{equippedCosmetic('title') && <small style={{ display: 'block', color: equippedCosmetic('title')?.preview.color }}>{equippedCosmetic('title')?.name}</small>}</span>
           </div>
         } 
