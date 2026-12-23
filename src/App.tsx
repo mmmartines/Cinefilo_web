@@ -26,7 +26,7 @@ import { StoreHome } from './features/store/screens/StoreHome';
 import { HelpGuide } from './components/HelpGuide';
 import { ProfileAvatar } from './components/ProfileAvatar';
 import { economyService, type TicketWallet } from './services/economy';
-import { getCosmeticCardStyle } from './utils/cosmeticStyles';
+import { getCosmeticCardStyle, getEquippedCosmetic } from './utils/cosmeticStyles';
 
 function NotFoundPage() {
   return (
@@ -174,7 +174,7 @@ function App() {
             <h1 style={{ fontSize: '20px', fontWeight: 'bold', letterSpacing: '-0.5px' }}>Cinelândia</h1>
           </div>
           
-          <div style={{ display: 'flex', alignItems: 'center', gap: '12px', padding: '16px', borderRadius: '16px', marginBottom: '24px', background: 'var(--color-bg-element)', ...getCosmeticCardStyle(appWallet?.equipped, appWallet?.catalog) }}>
+          <div className="cosmetic-card" style={{ display: 'flex', alignItems: 'center', gap: '12px', padding: '16px', borderRadius: '16px', marginBottom: '24px', background: 'var(--color-bg-element)', ...getCosmeticCardStyle(appWallet?.equipped, appWallet?.catalog) }}>
             <ProfileAvatar key={avatarSources.join('|')} sources={avatarSources} alt="Foto de perfil" size={58} equipped={appWallet?.equipped} catalog={appWallet?.catalog} />
             <div style={{ overflow: 'hidden' }}>
               <p style={{ fontWeight: 'bold', fontSize: '14px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
@@ -182,7 +182,7 @@ function App() {
               </p>
               <div style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', background: 'rgba(255, 215, 0, 0.1)', padding: '2px 8px', borderRadius: '8px', marginTop: '4px' }}>
                 <Trophy size={12} color="#FFD700" />
-                <span style={{ fontSize: '12px', fontWeight: 'bold', color: '#FFD700' }}>Nível {appUserStats?.level || 1}</span>
+                <span style={{ fontSize: '12px', fontWeight: 'bold', color: getEquippedCosmetic(appWallet?.equipped, 'title', appWallet?.catalog)?.preview.color || '#FFD700' }}>{getEquippedCosmetic(appWallet?.equipped, 'title', appWallet?.catalog)?.name || `Nível ${appUserStats?.level || 1}`}</span>
               </div>
             </div>
           </div>

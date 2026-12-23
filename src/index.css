@@ -141,6 +141,42 @@ button:disabled {
   box-shadow: var(--shadow-sm);
 }
 
+.cosmetic-card {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+
+.cosmetic-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0;
+}
+
+.cosmetic-card > * {
+  position: relative;
+  z-index: 1;
+}
+
+.cosmetic-card[style*="--cosmetic-animation-color"]::after {
+  opacity: .42;
+  background: radial-gradient(ellipse at 12% 110%, var(--cosmetic-animation-color), transparent 42%), linear-gradient(115deg, transparent 35%, var(--cosmetic-animation-secondary) 48%, transparent 60%);
+  mix-blend-mode: screen;
+  animation: cosmetic-projector 5s ease-in-out infinite;
+}
+
+@keyframes cosmetic-projector {
+  0%, 100% { transform: translateX(-18%) skewX(-8deg); opacity: .18; }
+  50% { transform: translateX(18%) skewX(-8deg); opacity: .52; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cosmetic-card::after { animation: none; }
+}
+
 .empty-state {
   display: grid;
   justify-items: center;

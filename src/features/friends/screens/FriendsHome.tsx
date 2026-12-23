@@ -8,7 +8,7 @@ import { serverApiUrl } from '../../../config/runtime';
 import { ClubsHome } from '../../clubs/screens/ClubsHome';
 import { EmptyState } from '../../../components/EmptyState';
 import { ProfileAvatar } from '../../../components/ProfileAvatar';
-import { getCosmeticCardStyle } from '../../../utils/cosmeticStyles';
+import { getCosmeticCardStyle, getEquippedCosmetic } from '../../../utils/cosmeticStyles';
 
 type FriendTab = 'friends' | 'requests' | 'search' | 'clubs';
 
@@ -258,7 +258,7 @@ export function FriendsHome({ initialTab = 'friends' }: { initialTab?: FriendTab
               const name = friend.name || friend.friend_name;
 
               return (
-                <div key={friendId} className="glass-panel" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '16px 24px', borderRadius: '16px', gap: '16px', border: borderStyle, position: 'relative', ...getCosmeticCardStyle(friend.equipped_cosmetics) }}>
+                <div key={friendId} className="glass-panel cosmetic-card" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '16px 24px', borderRadius: '16px', gap: '16px', border: borderStyle, position: 'relative', ...getCosmeticCardStyle(friend.equipped_cosmetics) }}>
                   {index < 3 && (
                     <div style={{ position: 'absolute', top: '-12px', left: '-12px', width: '32px', height: '32px', background: 'var(--color-bg-element)', borderRadius: '50%', display: 'flex', justifyContent: 'center', alignItems: 'center', border: borderStyle, zIndex: 1 }}>
                        <Trophy size={16} color={index === 0 ? '#FFD700' : index === 1 ? '#C0C0C0' : '#CD7F32'} />
@@ -274,7 +274,7 @@ export function FriendsHome({ initialTab = 'friends' }: { initialTab?: FriendTab
                         {name} {isMe && <span style={{ fontSize: '12px', color: 'var(--color-primary)', fontWeight: 'normal' }}>(Você)</span>}
                       </h3>
                       <div style={{ display: 'flex', gap: '12px', alignItems: 'center', marginTop: '4px' }}>
-                        <p style={{ color: 'white', backgroundColor: 'var(--color-primary)', padding: '2px 6px', borderRadius: '8px', fontSize: '10px', fontWeight: 'bold' }}>Nv {estimatedLevel}</p>
+                        <p style={{ color: getEquippedCosmetic(friend.equipped_cosmetics, 'title')?.preview.color || 'white', backgroundColor: 'var(--color-primary)', padding: '2px 6px', borderRadius: '8px', fontSize: '10px', fontWeight: 'bold' }}>{getEquippedCosmetic(friend.equipped_cosmetics, 'title')?.name || `Nv ${estimatedLevel}`}</p>
                         <p style={{ color: 'var(--color-text-muted)', fontSize: '14px' }}>🎬 {friend.total_movies || 0} filmes • ⏱️ {screenTime}</p>
                       </div>
                     </div>

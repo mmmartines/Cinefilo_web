@@ -7,6 +7,7 @@ import { MovieCard } from '../../../components/MovieCard';
 import { serverApiUrl } from '../../../config/runtime';
 import { EmptyState } from '../../../components/EmptyState';
 import { ProfileAvatar } from '../../../components/ProfileAvatar';
+import { getEquippedCosmetic } from '../../../utils/cosmeticStyles';
 
 export function FriendProfile() {
   const { id } = useParams();
@@ -82,6 +83,7 @@ export function FriendProfile() {
 
   const completedChallengesCount = (friend.completed_challenges || []).length;
   const level = friend.stats?.level || Math.floor((friend.stats?.xp || 0) / 100) + 1 || 1;
+  const equippedTitle = getEquippedCosmetic(friend.equipped_cosmetics, 'title');
 
   return (
     <div className="animate-fade-in" style={{ padding: '0 16px', width: '100%', paddingBottom: '40px' }}>
@@ -154,7 +156,7 @@ export function FriendProfile() {
               <div style={{ width: '40px', height: '40px', background: 'var(--color-primary)', borderRadius: '50%', display: 'flex', justifyContent: 'center', alignItems: 'center', color: 'white', fontWeight: 'bold', fontSize: '18px' }}>
                 {level}
               </div>
-              <span style={{ color: 'white', fontWeight: 'bold', fontSize: '18px' }}>Nível Real</span>
+              <span style={{ color: equippedTitle?.preview.color || 'white', fontWeight: 'bold', fontSize: '18px' }}>{equippedTitle?.name || 'Nível Real'}</span>
               <span style={{ color: 'var(--color-text-muted)', fontSize: '14px' }}>XP Atual</span>
             </div>
             

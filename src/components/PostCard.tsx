@@ -28,7 +28,7 @@ export function PostCard({ post, currentUser, onReact }: { post: any, currentUse
   const isSpoilerHidden = post.has_spoiler && !showSpoiler;
 
   return (
-    <div className="glass-panel" style={{ padding: '24px', borderRadius: '16px', marginBottom: '24px', ...getCosmeticCardStyle(post.user_cosmetics) }}>
+    <div className="glass-panel cosmetic-card" style={{ padding: '24px', borderRadius: '16px', marginBottom: '24px', ...getCosmeticCardStyle(post.user_cosmetics) }}>
       
       {/* Header do Post: Usuário */}
       <div style={{ display: 'flex', alignItems: 'center', gap: '16px', marginBottom: '16px' }}>

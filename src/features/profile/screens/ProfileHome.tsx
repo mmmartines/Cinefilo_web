@@ -9,7 +9,7 @@ import { useNavigate } from 'react-router-dom';
 import { economyService, type TicketWallet } from '../../../services/economy';
 import { EmptyState } from '../../../components/EmptyState';
 import { ProfileAvatar } from '../../../components/ProfileAvatar';
-import { getCosmeticCardStyle } from '../../../utils/cosmeticStyles';
+import { getCosmeticCardStyle, getEquippedCosmetic } from '../../../utils/cosmeticStyles';
 
 export function ProfileHome() {
   const [activeTab, setActiveTab] = useState<'resumo' | 'atividades'>('resumo');
@@ -19,10 +19,7 @@ export function ProfileHome() {
   const [profile, setProfile] = useState<any>(null);
   const [wallet, setWallet] = useState<TicketWallet | null>(null);
   const navigate = useNavigate();
-  const equippedCosmetic = (slot: 'frame' | 'background' | 'accent' | 'title') => {
-    const itemId = wallet?.equipped[slot];
-    return wallet?.catalog.find((item) => item.id === itemId);
-  };
+  const equippedCosmetic = (slot: 'frame' | 'background' | 'accent' | 'title') => getEquippedCosmetic(wallet?.equipped, slot, wallet?.catalog);
 
   useEffect(() => {
     loadData();
@@ -111,7 +108,7 @@ export function ProfileHome() {
       
       <PageHeader 
         title={
-          <div style={{ display: 'flex', alignItems: 'center', gap: '18px', borderRadius: 20, padding: '10px 16px 10px 10px', ...getCosmeticCardStyle(wallet?.equipped, wallet?.catalog) }}>
+          <div className="cosmetic-card" style={{ display: 'flex', alignItems: 'center', gap: '18px', borderRadius: 20, padding: '10px 16px 10px 10px', ...getCosmeticCardStyle(wallet?.equipped, wallet?.catalog) }}>
             <ProfileAvatar key={profile?.avatar || 'empty-avatar'} sources={[profile?.avatar]} alt="Foto de perfil" size={72} equipped={wallet?.equipped} catalog={wallet?.catalog} />
             <span style={{ fontSize: 'clamp(26px, 4vw, 38px)', fontWeight: 800, letterSpacing: '-.03em' }}>{profile?.name || ''}{equippedCosmetic('title') && <small style={{ display: 'block', marginTop: 4, color: equippedCosmetic('title')?.preview.color, fontSize: 13, letterSpacing: 0 }}>{equippedCosmetic('title')?.name}</small>}</span>
           </div>
@@ -128,7 +125,7 @@ export function ProfileHome() {
 
       <div style={{ display: 'flex', gap: '12px', marginTop: '-24px', marginBottom: '32px' }}>
         <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', background: 'rgba(255,215,0,0.1)', color: equippedCosmetic('accent')?.preview.color || '#FFD700', padding: '4px 12px', borderRadius: '12px', fontSize: '14px', fontWeight: 'bold' }}>
-          <Trophy size={16} /> Nível {stats?.level || 1}
+          <Trophy size={16} /> {equippedCosmetic('title')?.name || `Nível ${stats?.level || 1}`}
         </span>
         <button type="button" onClick={() => navigate('/store')} aria-label={`${wallet?.balance || 0} tickets de cinema. Abrir loja`} style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', background: 'rgba(255,209,102,0.12)', color: '#ffd166', padding: '4px 12px', borderRadius: '12px', fontSize: '14px', fontWeight: 'bold', border: '1px solid rgba(255,209,102,.25)', cursor: 'pointer' }}><Ticket size={16} /> {wallet?.balance ?? '…'} Tickets</button>
       </div>
