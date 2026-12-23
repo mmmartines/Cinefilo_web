@@ -23,6 +23,7 @@ import { MatchScreen } from './features/friends/screens/MatchScreen';
 import { WrappedScreen } from './features/stats/screens/WrappedScreen';
 import { serverApiUrl } from './config/runtime';
 import { StoreHome } from './features/store/screens/StoreHome';
+import { HelpGuide } from './components/HelpGuide';
 import { UserAvatar } from './components/UserAvatar';
 
 function NotFoundPage() {
@@ -322,6 +323,7 @@ function App() {
             <Route path="*" element={<NotFoundPage />} />
           </Routes>
         </main>
+        <HelpGuide />
       </div>
     </Router>
   )
