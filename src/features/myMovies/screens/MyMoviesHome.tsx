@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { PageHeader } from '../../../components/PageHeader';
-import { Film, CheckCircle, Clock, List, Plus, Share2, ArrowLeft, Edit2, Trash2, Check, X } from 'lucide-react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Film, CheckCircle, Clock, List, Plus, Share2, Edit2, Trash2, Check, X } from 'lucide-react';
+import { useNavigate, useParams } from 'react-router-dom';
 import { supabase } from '../../../services/supabase';
 import { database } from '../../../services/database';
 import { MovieCard } from '../../../components/MovieCard';
@@ -29,10 +29,12 @@ export function MyMoviesHome() {
 
   const [loading, setLoading] = useState(true);
   const navigate = useNavigate();
+  const { id: listId } = useParams();
 
   useEffect(() => {
+    if (listId) setFilter('lists');
     loadData();
-  }, [filter]);
+  }, [filter, listId]);
 
   const loadData = async () => {
     setLoading(true);
@@ -50,6 +52,10 @@ export function MyMoviesHome() {
       } else if (filter === 'lists') {
         const lists = await database.getCustomLists(session.user.id);
         setCustomLists(lists || []);
+        if (listId) {
+          const selectedList = (lists || []).find((list: any) => (list.id || list._id) === listId);
+          setActiveList(selectedList || null);
+        }
       }
     } catch (err) {
       console.error(err);
@@ -155,7 +161,7 @@ export function MyMoviesHome() {
             title={activeList.name} 
             subtitle={`${(activeList.movies || []).length} filmes`}
             showBackButton={true}
-            onBack={() => setActiveList(null)}
+            onBack={() => { setActiveList(null); navigate('/my-movies'); }}
           />
 
         {!(activeList.movies?.length > 0) ? (
@@ -299,7 +305,7 @@ export function MyMoviesHome() {
             {customLists.map(list => (
               <div 
                 key={list.id || list._id} 
-                onClick={() => setActiveList(list)}
+                onClick={() => { setActiveList(list); navigate(`/list/${list.id || list._id}`); }}
                 className="hover-scale" 
                 style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '24px', borderRadius: '16px', cursor: 'pointer', transition: 'transform 0.2s', background: 'var(--color-bg-element)', border: '1px solid var(--color-border)' }}
               >

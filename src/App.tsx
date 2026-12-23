@@ -1,6 +1,6 @@
 import { BrowserRouter as Router, Routes, Route, Link } from 'react-router-dom';
 import { useEffect, useState } from 'react';
-import { Film, User, Compass, Bookmark, LogOut, Users, MessageSquare, PlayCircle, Bot, Trophy, Settings, Search, Dices, HeartHandshake, UsersRound, BarChart2, Gift, Menu, X } from 'lucide-react';
+import { Film, User, Compass, LogOut, Users, MessageSquare, PlayCircle, Bot, Trophy, Dices, Menu, X, Ticket } from 'lucide-react';
 import { supabase } from './services/supabase';
 import { database } from './services/database';
 import { CatalogHome } from './features/catalog/screens/CatalogHome';
@@ -21,6 +21,46 @@ import { SettingsHome } from './features/profile/screens/SettingsHome';
 import { RouletteScreen } from './features/catalog/screens/RouletteScreen';
 import { MatchScreen } from './features/friends/screens/MatchScreen';
 import { WrappedScreen } from './features/stats/screens/WrappedScreen';
+import { serverApiUrl } from './config/runtime';
+import { ClubsHome } from './features/clubs/screens/ClubsHome';
+import { StoreHome } from './features/store/screens/StoreHome';
+
+function NotFoundPage() {
+  return (
+    <section
+      aria-labelledby="not-found-title"
+      style={{
+        display: 'grid',
+        minHeight: '60vh',
+        placeContent: 'center',
+        justifyItems: 'center',
+        gap: '16px',
+        padding: '32px',
+        textAlign: 'center',
+        color: 'var(--color-text-main)',
+      }}
+    >
+      <p style={{ margin: 0, color: 'var(--color-primary)', fontWeight: 700 }}>Erro 404</p>
+      <h2 id="not-found-title" style={{ margin: 0 }}>Página não encontrada</h2>
+      <p style={{ maxWidth: '480px', color: 'var(--color-text-muted)' }}>
+        O endereço pode estar incorreto ou a página pode ter sido removida.
+      </p>
+      <Link
+        to="/"
+        style={{
+          padding: '12px 20px',
+          borderRadius: '10px',
+          background: 'var(--color-primary)',
+          color: 'white',
+          fontWeight: 700,
+          textDecoration: 'none',
+        }}
+      >
+        Voltar ao catálogo
+      </Link>
+    </section>
+  );
+}
 
 function App() {
   const [session, setSession] = useState<any>(null);
@@ -54,7 +94,7 @@ function App() {
     
     // Check nickname
     try {
-      const response = await fetch('https://cinefilo-server.vercel.app/api/users', {
+      const response = await fetch(serverApiUrl('/api/users'), {
         headers: { 'Authorization': `Bearer ${session.access_token}` }
       });
       if (response.ok) {
@@ -150,6 +190,8 @@ function App() {
               <Users size={20} />
               <span>Rede & Amigos</span>
             </Link>
+            <Link to="/clubs" style={{ display: 'flex', alignItems: 'center', gap: '12px', padding: '12px 16px', borderRadius: '12px', color: 'var(--color-text-muted)' }}><Users size={20} /><span>Clubes</span></Link>
+            <Link to="/store" style={{ display: 'flex', alignItems: 'center', gap: '12px', padding: '12px 16px', borderRadius: '12px', color: '#ffd166' }}><Ticket size={20} /><span>Loja de Tickets</span></Link>
             <Link to="/inbox" style={{ display: 'flex', alignItems: 'center', gap: '12px', padding: '12px 16px', borderRadius: '12px', color: 'var(--color-text-muted)' }}>
               <MessageSquare size={20} />
               <span>Mensagens</span>
@@ -233,6 +275,8 @@ function App() {
                   <Compass size={28} />
                   <span>Feed Social</span>
                 </Link>
+                <Link onClick={() => setIsMobileMenuOpen(false)} to="/clubs" style={{ display: 'flex', alignItems: 'center', gap: '16px', padding: '16px', borderRadius: '16px', background: 'rgba(255,255,255,0.05)', color: 'white', fontSize: '18px' }}><Users size={28} /><span>Clubes</span></Link>
+                <Link onClick={() => setIsMobileMenuOpen(false)} to="/store" style={{ display: 'flex', alignItems: 'center', gap: '16px', padding: '16px', borderRadius: '16px', background: 'rgba(255,209,102,0.1)', color: '#ffd166', fontSize: '18px' }}><Ticket size={28} /><span>Loja de Tickets</span></Link>
                 <Link onClick={() => setIsMobileMenuOpen(false)} to="/journey" style={{ display: 'flex', alignItems: 'center', gap: '16px', padding: '16px', borderRadius: '16px', background: 'rgba(255, 215, 0, 0.1)', color: '#FFD700', fontSize: '18px' }}>
                   <Trophy size={28} />
                   <span style={{ fontWeight: 'bold' }}>Jornada do Herói</span>
@@ -259,8 +303,13 @@ function App() {
             <Route path="/movie/:id" element={<MovieDetails />} />
             <Route path="/my-movies" element={<MyMoviesHome />} />
             <Route path="/friends" element={<FriendsHome />} />
+            <Route path="/friend_requests" element={<FriendsHome initialTab="requests" />} />
             <Route path="/friend/:id" element={<FriendProfile />} />
             <Route path="/inbox" element={<InboxHome />} />
+            <Route path="/chat/:id" element={<InboxHome />} />
+            <Route path="/list/:id" element={<MyMoviesHome />} />
+            <Route path="/clubs" element={<ClubsHome />} />
+            <Route path="/store" element={<StoreHome />} />
             <Route path="/feed" element={<FeedHome />} />
             <Route path="/ai" element={<AiChatHome />} />
             <Route path="/profile" element={<ProfileHome />} />
@@ -271,8 +320,7 @@ function App() {
             <Route path="/roulette" element={<RouletteScreen />} />
             <Route path="/match/:friendId" element={<MatchScreen />} />
             <Route path="/wrapped" element={<WrappedScreen />} />
-            {/* Rota de fallback caso tente acessar algo inexistente */}
-            <Route path="*" element={<CatalogHome />} />
+            <Route path="*" element={<NotFoundPage />} />
           </Routes>
         </main>
       </div>

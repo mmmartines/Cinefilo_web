@@ -1,7 +1,7 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { fetchFilteredMovies } from '../../../services/api';
-import { ArrowLeft, Dices, Shuffle, Film, Filter, Loader2, Play } from 'lucide-react';
+import { Dices, Shuffle } from 'lucide-react';
 import { PageHeader } from '../../../components/PageHeader';
 
 export function RouletteScreen() {

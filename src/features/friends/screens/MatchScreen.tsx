@@ -1,14 +1,13 @@
-import React, { useEffect, useState } from 'react';
-import { useParams, useNavigate, useLocation } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { useParams, useLocation } from 'react-router-dom';
 import { fetchFilteredMovies } from '../../../services/api';
 import { database } from '../../../services/database';
-import { ArrowLeft, X, Heart, Film } from 'lucide-react';
+import { X, Heart, Film } from 'lucide-react';
 import { PageHeader } from '../../../components/PageHeader';
 
 export function MatchScreen() {
   const { friendId } = useParams();
   const location = useLocation();
-  const navigate = useNavigate();
   
   // You might want to pass friendName via state in router if possible, or fetch it
   const friendName = new URLSearchParams(location.search).get('name') || 'Amigo';

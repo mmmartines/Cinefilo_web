@@ -3,6 +3,7 @@ import { PostCard } from '../../../components/PostCard';
 import { PageHeader } from '../../../components/PageHeader';
 import { supabase } from '../../../services/supabase';
 import { useNavigate } from 'react-router-dom';
+import { serverApiUrl } from '../../../config/runtime';
 
 export function FeedHome() {
   const [posts, setPosts] = useState<any[]>([]);
@@ -23,7 +24,7 @@ export function FeedHome() {
       }
       setCurrentUser(session.user);
       
-      const response = await fetch('https://cinefilo-server.vercel.app/api/feed?tab=social', {
+      const response = await fetch(serverApiUrl('/api/feed?tab=social'), {
         headers: { 'Authorization': `Bearer ${session.access_token}` }
       });
       
@@ -68,7 +69,7 @@ export function FeedHome() {
       }));
 
       // API Call
-      await fetch('https://cinefilo-server.vercel.app/api/feed', {
+      await fetch(serverApiUrl('/api/feed'), {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',

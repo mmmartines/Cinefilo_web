@@ -4,12 +4,11 @@ const AsyncStorage = {
   removeItem: async (key: string) => window.localStorage.removeItem(key)
 };
 import { supabase } from './supabase';
+import { serverApiUrl } from '../config/runtime';
 
 const USERS_KEY = '@cinefilo_users';
 const CURRENT_USER_KEY = '@cinefilo_current_user';
 const AVATAR_KEY = '@cinefilo_avatar';
-const STATS_KEY = '@cinefilo_stats';
-const API_URL = 'https://cinefilo-server.vercel.app';
 
 const WEEKLY_CHALLENGES = [
   { id: 0, title: 'Ficção e Ciência', desc: 'Assista a 1 Filme de Ficção Científica', xp: 500, targetGenre: 'Ficção científica' },
@@ -103,7 +102,7 @@ export const database = {
   async getBonusXp(userId: string) {
     const key = `@cinefilo_bonus_xp_${userId}`;
     const data = await AsyncStorage.getItem(key);
-    return data ? parseInt(data) : 0;
+    return data ? Number.parseInt(data) : 0;
   },
 
   async checkAndCompleteChallenge(userId: string, movieGenres: any[]) {
@@ -130,7 +129,7 @@ export const database = {
 
       const { data: { session } } = await supabase.auth.getSession();
       if (session) {
-        fetch(`${API_URL}/api/feed`, {
+        fetch(serverApiUrl('/api/feed'), {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
@@ -313,7 +312,7 @@ export const database = {
       const total_minutes = watchedList.filter((m: any) => m.status === 'watched').reduce((acc: number, curr: any) => acc + (curr.runtime || 0), 0);
       
       const bonusXpStr = await AsyncStorage.getItem(`@cinefilo_bonus_xp_${userId}`);
-      const bonusXp = bonusXpStr ? parseInt(bonusXpStr) : 0;
+      const bonusXp = bonusXpStr ? Number.parseInt(bonusXpStr) : 0;
       
       const listsStr = await AsyncStorage.getItem(`@cinefilo_lists_${userId}`);
       const userLists = listsStr ? JSON.parse(listsStr) : [];
@@ -359,14 +358,14 @@ export const database = {
       
       let friendsCount = 0;
       try {
-        const friendsRes = await fetch(`${API_URL}/api/friends`, { headers: { 'Authorization': `Bearer ${session.access_token}` } });
+        const friendsRes = await fetch(serverApiUrl('/api/friends'), { headers: { 'Authorization': `Bearer ${session.access_token}` } });
         if (friendsRes.ok) {
            const result = await friendsRes.json();
            friendsCount = (result.data || []).length;
         }
       } catch (e) {}
 
-      const bonusXp = bonusXpStr ? parseInt(bonusXpStr) : 0;
+      const bonusXp = bonusXpStr ? Number.parseInt(bonusXpStr) : 0;
       const calculatedXp = (total_movies * 10) + (userLists.length * 50) + (friendsCount * 20) + bonusXp;
       const calculatedLevel = Math.floor(calculatedXp / 100) + 1;
 
@@ -386,7 +385,7 @@ export const database = {
       if (pushToken) payload.expo_push_token = pushToken;
       if (notifsStr !== null) payload.notifications_enabled = notifsStr === 'true';
 
-      const response = await fetch(`${API_URL}/api/sync`, {
+      const response = await fetch(serverApiUrl('/api/sync'), {
         method: 'POST',
         headers: {
           'Authorization': `Bearer ${session.access_token}`,
@@ -414,7 +413,7 @@ export const database = {
       const { data: { session } } = await supabase.auth.getSession();
       if (!session) return;
 
-      const response = await fetch(`${API_URL}/api/me`, {
+      const response = await fetch(serverApiUrl('/api/me'), {
         method: 'GET',
         headers: {
           'Authorization': `Bearer ${session.access_token}`
@@ -451,7 +450,7 @@ export const database = {
         }
 
         // Faz o Merge Bidirecional das Listas Personalizadas se existirem
-        const listsResponse = await fetch(`${API_URL}/api/lists`, {
+        const listsResponse = await fetch(serverApiUrl('/api/lists'), {
           method: 'GET',
           headers: { 'Authorization': `Bearer ${session.access_token}` }
         });
@@ -510,7 +509,7 @@ export const database = {
 
         if (cloudProfile.bonus_xp !== undefined) {
            const localXpStr = await AsyncStorage.getItem(`@cinefilo_bonus_xp_${userId}`);
-           const localXp = localXpStr ? parseInt(localXpStr) : 0;
+           const localXp = localXpStr ? Number.parseInt(localXpStr) : 0;
            const mergedXp = Math.max(localXp, cloudProfile.bonus_xp);
            await AsyncStorage.setItem(`@cinefilo_bonus_xp_${userId}`, String(mergedXp));
         }
@@ -587,7 +586,7 @@ export const database = {
         // Dispara o feed (fire and forget)
         const { data: { session } } = await supabase.auth.getSession();
         if (session) {
-          fetch(`${API_URL}/api/feed`, {
+          fetch(serverApiUrl('/api/feed'), {
             method: 'POST',
             headers: {
               'Content-Type': 'application/json',
@@ -647,7 +646,7 @@ export const database = {
 
       const { data: { session } } = await supabase.auth.getSession();
       if (session) {
-        const response = await fetch(`${API_URL}/api/lists`, {
+        const response = await fetch(serverApiUrl('/api/lists'), {
           headers: { 'Authorization': `Bearer ${session.access_token}` }
         });
         if (response.ok) {
@@ -672,7 +671,7 @@ export const database = {
 
       if (session) {
         try {
-          const response = await fetch(`${API_URL}/api/lists`, {
+          const response = await fetch(serverApiUrl('/api/lists'), {
             method: 'POST',
             headers: {
               'Content-Type': 'application/json',
@@ -708,7 +707,7 @@ export const database = {
 
       if (session && !String(listId).startsWith('local_')) {
         try {
-          const response = await fetch(`${API_URL}/api/lists?action=movies`, {
+          const response = await fetch(serverApiUrl('/api/lists?action=movies'), {
             method: 'PUT',
             headers: {
               'Content-Type': 'application/json',
@@ -763,7 +762,7 @@ export const database = {
 
       if (session && !String(listId).startsWith('local_')) {
         try {
-          const response = await fetch(`${API_URL}/api/lists?action=movies`, {
+          const response = await fetch(serverApiUrl('/api/lists?action=movies'), {
             method: 'DELETE',
             headers: {
               'Content-Type': 'application/json',
@@ -795,12 +794,12 @@ export const database = {
     }
   },
 
-  async shareCustomList(userId: string, listId: string, friendNickname: string) {
+  async shareCustomList(_userId: string, listId: string, friendNickname: string) {
     try {
       const { data: { session } } = await supabase.auth.getSession();
       if (!session) return;
 
-      const response = await fetch(`${API_URL}/api/list_share`, {
+      const response = await fetch(serverApiUrl('/api/list_share'), {
         method: 'POST',
         headers: {
           'Authorization': `Bearer ${session.access_token}`,
@@ -936,7 +935,7 @@ export const database = {
       if (error) throw error;
 
       // Dispara notificações push via Vercel (fire-and-forget)
-      fetch(`${API_URL}/api/notifications`, {
+      fetch(serverApiUrl('/api/notifications'), {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -977,7 +976,7 @@ export const database = {
       const { data: { session } } = await supabase.auth.getSession();
       if (!session) throw new Error('Não autenticado');
 
-      const response = await fetch(`${API_URL}/api/social?route=swipes`, {
+      const response = await fetch(serverApiUrl('/api/social?route=swipes'), {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -998,12 +997,12 @@ export const database = {
     }
   },
 
-  async removeCustomList(userId: string, listId: string) {
+  async deleteCustomList(userId: string, listId: string) {
     try {
       const { data: { session } } = await supabase.auth.getSession();
-      if (session && !listId.startsWith('local_')) {
-        try {
-          await fetch(`${API_URL}/api/lists`, {
+      if (!listId.startsWith('local_')) {
+        if (!session) throw new Error('Sessão necessária para remover a lista.');
+        const response = await fetch(serverApiUrl('/api/lists'), {
             method: 'DELETE',
             headers: {
               'Content-Type': 'application/json',
@@ -1011,9 +1010,7 @@ export const database = {
             },
             body: JSON.stringify({ id: listId })
           });
-        } catch (err) {
-          console.warn('Erro ao deletar lista na nuvem');
-        }
+        if (!response.ok) throw new Error('Não foi possível remover a lista no servidor.');
       }
 
       // Remover do AsyncStorage
@@ -1035,7 +1032,7 @@ export const database = {
       const { data: { session } } = await supabase.auth.getSession();
       if (session && !listId.startsWith('local_')) {
         try {
-          await fetch(`${API_URL}/api/lists`, {
+          await fetch(serverApiUrl('/api/lists'), {
             method: 'PUT',
             headers: {
               'Content-Type': 'application/json',

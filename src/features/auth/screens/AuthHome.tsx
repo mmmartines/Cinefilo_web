@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Film, Mail, Lock, User, AlertCircle } from 'lucide-react';
+import { Mail, Lock, User, AlertCircle } from 'lucide-react';
 import { supabase } from '../../../services/supabase';
 import { useNavigate } from 'react-router-dom';
 

@@ -1,9 +1,9 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { supabase } from '../../../services/supabase';
 import { database } from '../../../services/database';
 import { getGenres, getWatchProviders } from '../../../services/api';
-import { ArrowLeft, Loader2 } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
 import { PageHeader } from '../../../components/PageHeader';
 
 export function Preferences() {

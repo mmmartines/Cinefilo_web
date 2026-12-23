@@ -4,6 +4,7 @@ import { ArrowLeft, Flame, Film, Clock, AtSign, Trophy } from 'lucide-react';
 import { supabase } from '../../../services/supabase';
 import { database } from '../../../services/database';
 import { MovieCard } from '../../../components/MovieCard';
+import { serverApiUrl } from '../../../config/runtime';
 
 export function FriendProfile() {
   const { id } = useParams();
@@ -23,7 +24,7 @@ export function FriendProfile() {
       const { data: { session } } = await supabase.auth.getSession();
       if (!session) return;
 
-      const response = await fetch(`https://cinefilo-server.vercel.app/api/friends?id=${id}`, {
+      const response = await fetch(serverApiUrl(`/api/friends?id=${encodeURIComponent(id || '')}`), {
         headers: { 'Authorization': `Bearer ${session.access_token}` }
       });
 

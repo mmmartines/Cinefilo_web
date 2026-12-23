@@ -1,8 +1,8 @@
 import { useState, useEffect, useRef } from 'react';
-import { Search, MessageSquare, Users, Sparkles, Send, ArrowLeft } from 'lucide-react';
+import { Send, ArrowLeft } from 'lucide-react';
 import { supabase } from '../../../services/supabase';
 import { database } from '../../../services/database';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import { PageHeader } from '../../../components/PageHeader';
 
 export function InboxHome() {
@@ -15,10 +15,17 @@ export function InboxHome() {
   const [currentUser, setCurrentUser] = useState<any>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const navigate = useNavigate();
+  const { id: chatId } = useParams();
 
   useEffect(() => {
     loadRooms();
   }, []);
+
+  useEffect(() => {
+    if (!chatId || loadingRooms) return;
+    const matchingChat = chatRooms.find((chat) => chat.id === chatId);
+    if (matchingChat) setActiveChat(matchingChat);
+  }, [chatId, chatRooms, loadingRooms]);
 
   useEffect(() => {
     if (activeChat) {
@@ -105,7 +112,7 @@ export function InboxHome() {
           ) : chatRooms.map(chat => (
             <div 
               key={chat.id} 
-              onClick={() => setActiveChat(chat)}
+              onClick={() => { setActiveChat(chat); navigate(`/chat/${chat.id}`); }}
               className="glass-panel" style={{ 
                 display: 'flex', alignItems: 'center', gap: '12px', padding: '16px', 
                 borderRadius: '16px', cursor: 'pointer',
@@ -136,7 +143,7 @@ export function InboxHome() {
             {/* Header do Chat */}
             <div style={{ padding: '24px', borderBottom: '1px solid var(--color-border)', display: 'flex', alignItems: 'center', gap: '16px', background: 'rgba(0,0,0,0.5)' }}>
               <button 
-                onClick={() => setActiveChat(null)} 
+                onClick={() => { setActiveChat(null); navigate('/inbox'); }}
                 style={{ background: 'transparent', border: 'none', color: 'white', cursor: 'pointer', padding: '8px', marginRight: '8px' }}
               >
                 <ArrowLeft size={24} />

@@ -1,6 +1,6 @@
 import { useEffect, useState, useRef } from 'react';
 import { PageHeader } from '../../../components/PageHeader';
-import { getTrendingMovies, getUpcomingMovies, getNowPlayingMovies, fetchFilteredMovies, getGenres, getWatchProviders } from '../../../services/api';
+import { getTrendingMovies, getUpcomingMovies, fetchFilteredMovies, getGenres, getWatchProviders } from '../../../services/api';
 import { MovieCard } from '../../../components/MovieCard';
 import { supabase } from '../../../services/supabase';
 import { database } from '../../../services/database';
@@ -16,6 +16,8 @@ export function CatalogHome() {
   const [hasMore, setHasMore] = useState(true);
   const [page, setPage] = useState(1);
   const [searching, setSearching] = useState(false);
+  const [catalogError, setCatalogError] = useState('');
+  const [retryVersion, setRetryVersion] = useState(0);
   const loadMoreRef = useRef<HTMLDivElement>(null);
   
   const [activeTab, setActiveTab] = useState<Tab>('trending');
@@ -29,13 +31,23 @@ export function CatalogHome() {
   const [selectedProviders, setSelectedProviders] = useState<number[]>([]);
 
   useEffect(() => {
+    const controller = new AbortController();
     async function loadInitial() {
-      const g = await getGenres();
-      const p = await getWatchProviders();
-      setGenres(g || []);
-      setProviders((p || []).slice(0, 30));
+      try {
+        const [g, p] = await Promise.all([
+          getGenres(controller.signal),
+          getWatchProviders(controller.signal),
+        ]);
+        setGenres(g || []);
+        setProviders((p || []).slice(0, 30));
+      } catch (error) {
+        if (!controller.signal.aborted) {
+          console.error('Falha ao carregar filtros do catálogo', error);
+        }
+      }
     }
     loadInitial();
+    return () => controller.abort();
   }, []);
 
   useEffect(() => {
@@ -63,9 +75,11 @@ export function CatalogHome() {
 
   useEffect(() => {
     const isFiltering = query.trim() !== '' || selectedGenres.length > 0 || selectedProviders.length > 0;
+    const controller = new AbortController();
     
     const delayDebounceFn = setTimeout(async () => {
       try {
+        if (page === 1) setCatalogError('');
         if (page === 1) {
           if (isFiltering) setSearching(true);
           else setLoading(true);
@@ -75,10 +89,10 @@ export function CatalogHome() {
 
         let data;
         if (isFiltering) {
-          data = await fetchFilteredMovies(page, query, selectedGenres, '', selectedProviders);
+          data = await fetchFilteredMovies(page, query, selectedGenres, '', selectedProviders, controller.signal);
         } else {
-          if (activeTab === 'trending') data = await getTrendingMovies(page);
-          else if (activeTab === 'upcoming') data = await getUpcomingMovies(page);
+          if (activeTab === 'trending') data = await getTrendingMovies(page, controller.signal);
+          else if (activeTab === 'upcoming') data = await getUpcomingMovies(page, controller.signal);
           // Cinemas fetching is removed as it's now a map
         }
         
@@ -88,16 +102,26 @@ export function CatalogHome() {
           setHasMore(false);
         }
       } catch (error) {
-        console.error("Failed to fetch movies", error);
+        if (!controller.signal.aborted) {
+          console.error('Falha ao buscar filmes', error);
+          setCatalogError(error instanceof Error ? error.message : 'Não foi possível carregar o catálogo.');
+          setMovies([]);
+          setHasMore(false);
+        }
       } finally {
-        setLoading(false);
-        setSearching(false);
-        setLoadingMore(false);
+        if (!controller.signal.aborted) {
+          setLoading(false);
+          setSearching(false);
+          setLoadingMore(false);
+        }
       }
     }, isFiltering && page === 1 ? 500 : 0);
 
-    return () => clearTimeout(delayDebounceFn);
-  }, [page, activeTab, query, selectedGenres, selectedProviders]);
+    return () => {
+      clearTimeout(delayDebounceFn);
+      controller.abort();
+    };
+  }, [page, activeTab, query, selectedGenres, selectedProviders, retryVersion]);
 
   useEffect(() => {
     const observer = new IntersectionObserver((entries) => {
@@ -134,6 +158,7 @@ export function CatalogHome() {
           <Search size={20} color="var(--color-text-muted)" style={{ marginRight: '12px' }} />
           <input
             type="text"
+            aria-label="Buscar filmes no catálogo"
             placeholder="Buscar filmes, séries..."
             value={query}
             onChange={(e) => setQuery(e.target.value)}
@@ -141,7 +166,9 @@ export function CatalogHome() {
           />
           {searching && <Loader2 size={20} color="var(--color-text-muted)" style={{ animation: 'spin 1s linear infinite' }} />}
         </div>
-        <button 
+        <button
+          type="button"
+          aria-label="Abrir filtros do catálogo"
           onClick={() => setIsFilterModalOpen(true)}
           style={{ height: '48px', padding: '0 16px', borderRadius: '12px', background: 'var(--color-bg-element)', border: '1px solid var(--color-border)', color: '#FAFAFA', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '8px' }}
         >
@@ -174,6 +201,14 @@ export function CatalogHome() {
       ) : loading ? (
         <div style={{ display: 'flex', justifyContent: 'center', padding: '64px' }}>
           <Loader2 size={40} color="#E50914" style={{ animation: 'spin 1s linear infinite' }} />
+        </div>
+      ) : catalogError ? (
+        <div role="alert" style={{ display: 'grid', justifyItems: 'center', gap: '12px', padding: '64px 24px', textAlign: 'center' }}>
+          <p style={{ color: 'var(--color-text-main)', fontSize: '18px', margin: 0 }}>Não foi possível consultar o catálogo.</p>
+          <p style={{ color: 'var(--color-text-muted)', margin: 0 }}>{catalogError}</p>
+          <button type="button" onClick={() => { setPage(1); setLoading(true); setRetryVersion((value) => value + 1); }} style={{ padding: '10px 16px', borderRadius: '10px', border: 0, background: 'var(--color-primary)', color: '#fff', fontWeight: 700, cursor: 'pointer' }}>
+            Tentar novamente
+          </button>
         </div>
       ) : movies.length === 0 ? (
         <div style={{ display: 'flex', justifyContent: 'center', padding: '64px' }}>

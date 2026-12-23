@@ -1,7 +1,8 @@
-import { Send, Bot, User as UserIcon } from 'lucide-react';
+import { Send, User as UserIcon } from 'lucide-react';
 import { useState, useRef, useEffect } from 'react';
 import { supabase } from '../../../services/supabase';
 import { PageHeader } from '../../../components/PageHeader';
+import { serverApiUrl } from '../../../config/runtime';
 
 interface Message {
   id: string;
@@ -35,11 +36,10 @@ export function AiChatHome() {
       const { data: { session } } = await supabase.auth.getSession();
       if (!session) throw new Error('Não autenticado');
 
-      const apiUrl = 'https://cinefilo-server.vercel.app';
       
       const messagesPayload = messages.map(m => ({ role: m.role, content: m.content })).concat({ role: 'user', content: userMessage.content });
 
-      const response = await fetch(`${apiUrl}/api/ai?action=chat`, {
+      const response = await fetch(serverApiUrl('/api/ai?action=chat'), {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

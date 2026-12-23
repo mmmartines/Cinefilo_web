@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 import { getMovieDetails } from '../../../services/api';
 import { database } from '../../../services/database';
 import { supabase } from '../../../services/supabase';
-import { Star, Clock, Calendar, ArrowLeft, Play, Bookmark, BookmarkCheck, CheckCircle2, Circle, X } from 'lucide-react';
+import { Star, Clock, Calendar, Play, Bookmark, BookmarkCheck, CheckCircle2, Circle, X } from 'lucide-react';
 import { PageHeader } from '../../../components/PageHeader';
 
 const EMOTIONS = [
@@ -30,7 +30,6 @@ const EMOTIONS = [
 
 export function MovieDetails() {
   const { id } = useParams();
-  const navigate = useNavigate();
   const [movie, setMovie] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [isWatchlisted, setIsWatchlisted] = useState(false);

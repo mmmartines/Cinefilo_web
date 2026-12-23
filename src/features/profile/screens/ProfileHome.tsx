@@ -1,10 +1,12 @@
 import { useState, useEffect } from 'react';
-import { Settings, Film, Clock, Trophy, Target, Award, Star } from 'lucide-react';
+import { Settings, Film, Clock, Trophy, Ticket } from 'lucide-react';
 import { PageHeader } from '../../../components/PageHeader';
 import { PostCard } from '../../../components/PostCard';
+import { serverApiUrl } from '../../../config/runtime';
 import { supabase } from '../../../services/supabase';
 import { database } from '../../../services/database';
 import { useNavigate } from 'react-router-dom';
+import { economyService, type TicketWallet } from '../../../services/economy';
 
 export function ProfileHome() {
   const [activeTab, setActiveTab] = useState<'resumo' | 'atividades'>('resumo');
@@ -12,7 +14,12 @@ export function ProfileHome() {
   const [activities, setActivities] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [profile, setProfile] = useState<any>(null);
+  const [wallet, setWallet] = useState<TicketWallet | null>(null);
   const navigate = useNavigate();
+  const equippedCosmetic = (slot: 'frame' | 'background' | 'accent' | 'title') => {
+    const itemId = wallet?.equipped[slot];
+    return wallet?.catalog.find((item) => item.id === itemId);
+  };
 
   useEffect(() => {
     loadData();
@@ -33,8 +40,9 @@ export function ProfileHome() {
       
       const userStats = await database.getUserStats(session.user.id);
       setStats(userStats);
+      try { setWallet(await economyService.getWallet()); } catch (error) { console.warn('Não foi possível carregar o saldo de tickets', error); }
       
-      const response = await fetch('https://cinefilo-server.vercel.app/api/feed?tab=me', {
+      const response = await fetch(serverApiUrl('/api/feed?tab=me'), {
         headers: { 'Authorization': `Bearer ${session.access_token}` }
       });
       if (response.ok) {
@@ -96,9 +104,9 @@ export function ProfileHome() {
       
       <PageHeader 
         title={
-          <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
-            <img src={profile?.avatar || 'https://i.pravatar.cc/150?img=68'} alt="Avatar" style={{ width: '56px', height: '56px', borderRadius: '28px', objectFit: 'cover', border: '2px solid var(--color-primary)' }} />
-            <span>{profile?.name || ''}</span>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '16px', borderRadius: 16, padding: '8px 12px', background: equippedCosmetic('background')?.preview.secondaryColor || 'transparent' }}>
+            <img src={profile?.avatar || 'https://i.pravatar.cc/150?img=68'} alt="Avatar" style={{ width: '56px', height: '56px', borderRadius: '28px', objectFit: 'cover', border: `3px solid ${equippedCosmetic('frame')?.preview.color || 'var(--color-primary)'}` }} />
+            <span>{profile?.name || ''}{equippedCosmetic('title') && <small style={{ display: 'block', color: equippedCosmetic('title')?.preview.color }}>{equippedCosmetic('title')?.name}</small>}</span>
           </div>
         } 
         rightElement={
@@ -112,9 +120,10 @@ export function ProfileHome() {
       />
 
       <div style={{ display: 'flex', gap: '12px', marginTop: '-24px', marginBottom: '32px' }}>
-        <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', background: 'rgba(255,215,0,0.1)', color: '#FFD700', padding: '4px 12px', borderRadius: '12px', fontSize: '14px', fontWeight: 'bold' }}>
+        <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', background: 'rgba(255,215,0,0.1)', color: equippedCosmetic('accent')?.preview.color || '#FFD700', padding: '4px 12px', borderRadius: '12px', fontSize: '14px', fontWeight: 'bold' }}>
           <Trophy size={16} /> Nível {stats?.level || 1}
         </span>
+        <button type="button" onClick={() => navigate('/store')} aria-label={`${wallet?.balance || 0} tickets de cinema. Abrir loja`} style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', background: 'rgba(255,209,102,0.12)', color: '#ffd166', padding: '4px 12px', borderRadius: '12px', fontSize: '14px', fontWeight: 'bold', border: '1px solid rgba(255,209,102,.25)', cursor: 'pointer' }}><Ticket size={16} /> {wallet?.balance ?? '…'} Tickets</button>
       </div>
 
       {/* Navegação de Abas */}

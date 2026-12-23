@@ -1,9 +1,10 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { supabase } from '../../../services/supabase';
 import { PageHeader } from '../../../components/PageHeader';
 import { database } from '../../../services/database';
-import { ArrowLeft, LogOut, ChevronRight, User, Camera, ShieldAlert, Lock, Mail, Loader2 } from 'lucide-react';
+import { ChevronRight, User, Camera, ShieldAlert, Lock, Mail, Loader2 } from 'lucide-react';
+import { serverApiUrl } from '../../../config/runtime';
 
 export function SettingsHome() {
   const navigate = useNavigate();
@@ -12,7 +13,6 @@ export function SettingsHome() {
   const [loading, setLoading] = useState(true);
   
   // Password State
-  const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [userProvider, setUserProvider] = useState<string>('email');
@@ -49,7 +49,7 @@ export function SettingsHome() {
       }
       
       try {
-        const response = await fetch('https://cinefilo-server.vercel.app/api/users', {
+        const response = await fetch(serverApiUrl('/api/users'), {
           headers: { 'Authorization': `Bearer ${session.access_token}` }
         });
         if (response.ok) {
@@ -74,11 +74,6 @@ export function SettingsHome() {
     }
   };
 
-  const handleLogout = async () => {
-    await database.logout();
-    navigate('/auth');
-  };
-
   const handleSave = async () => {
     try {
       setIsSaving(true);
@@ -98,7 +93,6 @@ export function SettingsHome() {
         
         setNewPassword('');
         setConfirmPassword('');
-        setCurrentPassword('');
       }
 
       if (userProfile) {

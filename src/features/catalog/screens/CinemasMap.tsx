@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { Search, MapPin, List, Map as MapIcon, Loader2, Navigation, AlertCircle } from 'lucide-react';
 
 export function CinemasMap() {
@@ -15,71 +15,38 @@ export function CinemasMap() {
     longitude: -51.925
   });
 
-  const GOOGLE_API_KEY = import.meta.env.EXPO_PUBLIC_GOOGLE_MAPS_API_KEY;
-
-  useEffect(() => {
-    handleUseGPS();
-  }, []);
-
-  const handleGooglePlacesResponse = async (response: Response) => {
-    const originData = await response.json();
-    let data = originData;
-    // se usarmos allorigins, o json vem em contents
-    if (originData.contents) {
-      data = JSON.parse(originData.contents);
-    }
-    
-    if (data.status === 'OVER_QUERY_LIMIT' || data.status === 'REQUEST_DENIED') {
-      setMapUnavailable(true);
-      throw new Error('QUOTA_EXCEEDED');
-    }
-    setMapUnavailable(false);
-    return data.results || [];
-  };
-
   const fetchCinemasByLocation = async (lat: number, lon: number, cityConstraint?: string) => {
-    if (!GOOGLE_API_KEY) {
-      setMapUnavailable(true);
-      setLoading(false);
-      return;
-    }
     setLoading(true);
     setErrorMsg('');
-    setLocationStatus(cityConstraint ? `Filtrando cinemas em ${cityConstraint}...` : 'Buscando cinemas num raio de 15km...');
+    setMapUnavailable(false);
+    setLocationStatus(cityConstraint ? `Buscando cinemas em ${cityConstraint}...` : 'Buscando cinemas num raio de 15 km...');
     setMapRegion({ latitude: lat, longitude: lon });
     
     try {
-      const targetUrl = encodeURIComponent(`https://maps.googleapis.com/maps/api/place/nearbysearch/json?location=${lat},${lon}&radius=15000&type=movie_theater&key=${GOOGLE_API_KEY}`);
-      const url = `https://corsproxy.io/?${targetUrl}`;
-      
-      const response = await fetch(url);
-      let results = await handleGooglePlacesResponse(response);
-      
-      if (cityConstraint) {
-        const lowerCity = cityConstraint.toLowerCase();
-        results = results.filter((p: any) => 
-          p.vicinity?.toLowerCase().includes(lowerCity) || 
-          p.plus_code?.compound_code?.toLowerCase().includes(lowerCity)
-        );
-      }
-      
-      const mappedCinemas = results.map((place: any) => ({
-        id: place.place_id,
-        lat: place.geometry.location.lat,
-        lon: place.geometry.location.lng,
+      const query = `[out:json][timeout:25];(nwr["amenity"="cinema"](around:15000,${lat},${lon}););out center tags;`;
+      const response = await fetch('https://overpass-api.de/api/interpreter', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' },
+        body: new URLSearchParams({ data: query }),
+      });
+      if (!response.ok) throw new Error(`Serviço OpenStreetMap respondeu ${response.status}.`);
+      const data = await response.json();
+      const mappedCinemas = (data.elements || []).map((place: any) => ({
+        id: `${place.type}/${place.id}`,
+        lat: place.lat ?? place.center?.lat,
+        lon: place.lon ?? place.center?.lon,
         tags: {
-          name: place.name,
-          'addr:street': place.vicinity
-        }
-      }));
+          name: place.tags?.name || 'Cinema sem nome no OpenStreetMap',
+          'addr:street': [place.tags?.['addr:street'], place.tags?.['addr:housenumber']].filter(Boolean).join(', '),
+        },
+      })).filter((place: any) => Number.isFinite(place.lat) && Number.isFinite(place.lon));
       setCinemas(mappedCinemas);
       if (mappedCinemas.length === 0 && cityConstraint) {
         setErrorMsg(`Nenhum cinema encontrado restrito à cidade de ${cityConstraint}.`);
       }
-    } catch (e: any) {
-      if (e.message !== 'QUOTA_EXCEEDED') {
-        setErrorMsg('Não foi possível buscar os cinemas na sua região. Verifique se o bloqueador de anúncios bloqueou a requisição ou o proxy CORS falhou.');
-      }
+    } catch (e) {
+      setMapUnavailable(true);
+      setErrorMsg(e instanceof Error ? `${e.message} Tente novamente em instantes.` : 'Não foi possível consultar cinemas no OpenStreetMap.');
     } finally {
       setLoading(false);
       setLocationStatus('');
@@ -88,46 +55,24 @@ export function CinemasMap() {
 
   const fetchCinemasByCity = async (city: string) => {
     if (!city.trim()) return;
-    if (!GOOGLE_API_KEY) {
-      setMapUnavailable(true);
-      return;
-    }
     setLoading(true);
     setErrorMsg('');
+    setMapUnavailable(false);
     setLocationStatus(`Buscando cinemas em ${city}...`);
     try {
-      const targetUrl = encodeURIComponent(`https://maps.googleapis.com/maps/api/place/textsearch/json?query=cinemas+in+${city}&type=movie_theater&key=${GOOGLE_API_KEY}`);
-      const url = `https://corsproxy.io/?${targetUrl}`;
-      
-      const response = await fetch(url);
-      let results = await handleGooglePlacesResponse(response);
-      
-      const lowerCity = city.toLowerCase();
-      results = results.filter((p: any) => p.formatted_address?.toLowerCase().includes(lowerCity));
-      
-      const mappedCinemas = results.map((place: any) => ({
-        id: place.place_id,
-        lat: place.geometry.location.lat,
-        lon: place.geometry.location.lng,
-        tags: {
-          name: place.name,
-          'addr:street': place.formatted_address
-        }
-      }));
-      setCinemas(mappedCinemas);
-      
-      if (mappedCinemas.length > 0) {
-        setMapRegion({
-          latitude: mappedCinemas[0].lat,
-          longitude: mappedCinemas[0].lon
-        });
-      } else {
-        setErrorMsg(`Nenhum cinema encontrado em ${city}.`);
+      const geocodeResponse = await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q=${encodeURIComponent(city)}`);
+      if (!geocodeResponse.ok) throw new Error(`Busca de cidade respondeu ${geocodeResponse.status}.`);
+      const locations = await geocodeResponse.json();
+      if (!locations.length) {
+        setCinemas([]);
+        setErrorMsg(`Não encontrei a cidade ${city}. Confira o nome e tente novamente.`);
+        return;
       }
-    } catch (e: any) {
-      if (e.message !== 'QUOTA_EXCEEDED') {
-        setErrorMsg('Não foi possível buscar cinemas nessa cidade.');
-      }
+      const { lat, lon, display_name } = locations[0];
+      await fetchCinemasByLocation(Number(lat), Number(lon), display_name || city);
+    } catch (e) {
+      setMapUnavailable(true);
+      setErrorMsg(e instanceof Error ? e.message : 'Não foi possível buscar essa cidade no OpenStreetMap.');
     } finally {
       setLoading(false);
       setLocationStatus('');
@@ -151,7 +96,7 @@ export function CinemasMap() {
         const { latitude, longitude } = position.coords;
         await fetchCinemasByLocation(latitude, longitude);
       },
-      (error) => {
+      () => {
         setErrorMsg('Não foi possível obter a sua localização. Verifique se você permitiu o acesso ao GPS.');
         setLoading(false);
         setLocationStatus('');
@@ -160,8 +105,8 @@ export function CinemasMap() {
     );
   };
 
-  const openMaps = (lat: number, lon: number, name: string) => {
-    window.open(`https://www.google.com/maps/search/?api=1&query=${lat},${lon}`, '_blank');
+  const openMaps = (lat: number, lon: number) => {
+    window.open(`https://www.openstreetmap.org/?mlat=${lat}&mlon=${lon}#map=16/${lat}/${lon}`, '_blank', 'noopener,noreferrer');
   };
 
   const leafletHTML = `
@@ -184,15 +129,24 @@ export function CinemasMap() {
         
         L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
           maxZoom: 19,
-          attribution: '&copy; OpenStreetMap contributors'
+          attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> &copy; <a href="https://carto.com/attributions">CARTO</a>'
         }).addTo(map);
 
-        var cinemas = ${JSON.stringify(cinemas)};
+        var cinemas = JSON.parse(decodeURIComponent(${JSON.stringify(encodeURIComponent(JSON.stringify(cinemas)))}));
         
         cinemas.forEach(function(c) {
           if (c.lat && c.lon) {
             var marker = L.marker([c.lat, c.lon]).addTo(map);
-            marker.bindPopup("<b>" + (c.tags?.name || "Cinema") + "</b><br>" + (c.tags?.['addr:street'] || "Ver Lista"));
+            var popup = document.createElement('div');
+            var title = document.createElement('strong');
+            title.textContent = c.tags?.name || 'Cinema';
+            popup.appendChild(title);
+            if (c.tags?.['addr:street']) {
+              var address = document.createElement('div');
+              address.textContent = c.tags['addr:street'];
+              popup.appendChild(address);
+            }
+            marker.bindPopup(popup);
           }
         });
       </script>
@@ -261,7 +215,7 @@ export function CinemasMap() {
             <div style={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', padding: '32px' }}>
               <MapIcon size={48} color="#E50914" style={{ marginBottom: '16px' }} />
               <h3 style={{ color: '#FAFAFA', fontSize: '18px', fontWeight: 'bold', marginBottom: '8px' }}>Mapa Indisponível no Momento</h3>
-              <p style={{ color: 'var(--color-text-muted)', textAlign: 'center' }}>A cota de uso da API do Google foi atingida ou a chave não está configurada corretamente.</p>
+              <p style={{ color: 'var(--color-text-muted)', textAlign: 'center' }}>O serviço público do OpenStreetMap está temporariamente indisponível. Tente novamente mais tarde ou use a lista.</p>
             </div>
           ) : (
             <iframe 
@@ -286,10 +240,10 @@ export function CinemasMap() {
                     )}
                   </div>
                   <button 
-                    onClick={() => openMaps(cinema.lat, cinema.lon, cinema.tags?.name)}
+                    onClick={() => openMaps(cinema.lat, cinema.lon)}
                     style={{ background: 'var(--color-primary)', color: '#fff', border: 'none', padding: '8px 16px', borderRadius: '8px', fontWeight: 'bold', display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer' }}
                   >
-                    <Navigation size={16} /> Como Chegar
+                    <Navigation size={16} /> Abrir no mapa
                   </button>
                 </div>
               ))
@@ -297,6 +251,9 @@ export function CinemasMap() {
           </div>
         )}
       </div>
+      <p style={{ margin: 0, fontSize: '12px', color: 'var(--color-text-muted)', textAlign: 'center' }}>
+        Dados © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap contributors</a>. A busca usa serviços comunitários do OSM e pode ter limites de disponibilidade.
+      </p>
     </div>
   );
 }

@@ -4,17 +4,22 @@ import { supabase } from '../../../services/supabase';
 import { database } from '../../../services/database';
 import { useNavigate } from 'react-router-dom';
 import { PageHeader } from '../../../components/PageHeader';
+import { serverApiUrl } from '../../../config/runtime';
 
 type FriendTab = 'friends' | 'requests' | 'search';
 
-export function FriendsHome() {
-  const [activeTab, setActiveTab] = useState<FriendTab>('friends');
+export function FriendsHome({ initialTab = 'friends' }: { initialTab?: FriendTab }) {
+  const [activeTab, setActiveTab] = useState<FriendTab>(initialTab);
   const [friends, setFriends] = useState<any[]>([]);
   const [requests, setRequests] = useState<any[]>([]);
   const [searchQuery, setSearchQuery] = useState('');
   const [loading, setLoading] = useState(true);
-  const [currentUserId, setCurrentUserId] = useState<string | null>(null);
+  const [, setCurrentUserId] = useState<string | null>(null);
   const navigate = useNavigate();
+
+  useEffect(() => {
+    setActiveTab(initialTab);
+  }, [initialTab]);
 
   useEffect(() => {
     loadData();
@@ -32,7 +37,7 @@ export function FriendsHome() {
 
       if (activeTab === 'friends') {
         try {
-          const response = await fetch('https://cinefilo-server.vercel.app/api/friends', {
+          const response = await fetch(serverApiUrl('/api/friends'), {
             headers: { 'Authorization': `Bearer ${session.access_token}` }
           });
           if (response.ok) {
@@ -89,7 +94,7 @@ export function FriendsHome() {
           console.error("Erro ao buscar amigos", e);
         }
       } else if (activeTab === 'requests') {
-        const response = await fetch('https://cinefilo-server.vercel.app/api/friend_requests', {
+        const response = await fetch(serverApiUrl('/api/friend_requests'), {
           headers: { 'Authorization': `Bearer ${session.access_token}` }
         });
         if (response.ok) {
@@ -109,7 +114,7 @@ export function FriendsHome() {
       const { data: { session } } = await supabase.auth.getSession();
       if (!session) return;
       
-      const response = await fetch('https://cinefilo-server.vercel.app/api/friend_requests', {
+      const response = await fetch(serverApiUrl('/api/friend_requests'), {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
@@ -139,7 +144,7 @@ export function FriendsHome() {
       const { data: { session } } = await supabase.auth.getSession();
       if (!session) return;
 
-      const response = await fetch('https://cinefilo-server.vercel.app/api/friend_requests', {
+      const response = await fetch(serverApiUrl('/api/friend_requests'), {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

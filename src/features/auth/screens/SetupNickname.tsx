@@ -1,13 +1,11 @@
-import React, { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useState, useEffect } from 'react';
 import { supabase } from '../../../services/supabase';
 import { database } from '../../../services/database';
 import { CheckCircle2, XCircle, Loader2 } from 'lucide-react';
 import { PageHeader } from '../../../components/PageHeader';
+import { serverApiUrl } from '../../../config/runtime';
 
 export function SetupNickname() {
-  const navigate = useNavigate();
-  const [user, setUser] = useState<any>(null);
   const [nickname, setNickname] = useState('');
   const [suggestions, setSuggestions] = useState<string[]>([]);
   const [isValidating, setIsValidating] = useState(false);
@@ -19,7 +17,6 @@ export function SetupNickname() {
     supabase.auth.getSession().then(({ data: { session } }) => {
       if (session?.user) {
         const name = session.user.user_metadata?.full_name || session.user.user_metadata?.name || '';
-        setUser({ id: session.user.id, name });
         if (name) {
           fetchSuggestions(name);
         }
@@ -29,8 +26,7 @@ export function SetupNickname() {
 
   const fetchSuggestions = async (name: string) => {
     try {
-      const apiUrl = 'https://cinefilo-server.vercel.app';
-      const res = await fetch(`${apiUrl}/api/public?action=suggest-nickname&name=` + encodeURIComponent(name));
+      const res = await fetch(serverApiUrl(`/api/public?action=suggest-nickname&name=${encodeURIComponent(name)}`));
       if (res.ok) {
         const json = await res.json();
         if (json.success) {
@@ -66,8 +62,7 @@ export function SetupNickname() {
       setIsValidating(true);
       setErrorMsg('');
       try {
-        const apiUrl = 'https://cinefilo-server.vercel.app';
-        const res = await fetch(`${apiUrl}/api/public?action=check-nickname&nickname=` + encodeURIComponent(cleanNick));
+        const res = await fetch(serverApiUrl(`/api/public?action=check-nickname&nickname=${encodeURIComponent(cleanNick)}`));
         if (res.ok) {
           const json = await res.json();
           setIsAvailable(json.available);
@@ -95,8 +90,7 @@ export function SetupNickname() {
     try {
       const { data: { session } } = await supabase.auth.getSession();
       if (session) {
-        const apiUrl = 'https://cinefilo-server.vercel.app';
-        const res = await fetch(`${apiUrl}/api/users`, {
+        const res = await fetch(serverApiUrl('/api/users'), {
           method: 'PUT',
           headers: {
             'Authorization': 'Bearer ' + session.access_token,
