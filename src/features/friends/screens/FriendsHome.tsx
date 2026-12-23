@@ -8,7 +8,7 @@ import { serverApiUrl } from '../../../config/runtime';
 import { ClubsHome } from '../../clubs/screens/ClubsHome';
 import { EmptyState } from '../../../components/EmptyState';
 import { ProfileAvatar } from '../../../components/ProfileAvatar';
-import { STORE_CATALOG as economyCatalog } from '../../../services/economy';
+import { getCosmeticCardStyle } from '../../../utils/cosmeticStyles';
 
 type FriendTab = 'friends' | 'requests' | 'search' | 'clubs';
 
@@ -257,9 +257,8 @@ export function FriendsHome({ initialTab = 'friends' }: { initialTab?: FriendTab
               const avatar = friend.avatar_url || friend.avatar || friend.friend_avatar || 'https://i.pravatar.cc/150';
               const name = friend.name || friend.friend_name;
 
-              const backgroundItem = friend.equipped_cosmetics?.background && economyCatalog.find((item: any) => item.id === friend.equipped_cosmetics.background);
               return (
-                <div key={friendId} className="glass-panel" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '16px 24px', borderRadius: '16px', gap: '16px', border: borderStyle, position: 'relative', background: backgroundItem?.preview.secondaryColor || undefined }}>
+                <div key={friendId} className="glass-panel" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '16px 24px', borderRadius: '16px', gap: '16px', border: borderStyle, position: 'relative', ...getCosmeticCardStyle(friend.equipped_cosmetics) }}>
                   {index < 3 && (
                     <div style={{ position: 'absolute', top: '-12px', left: '-12px', width: '32px', height: '32px', background: 'var(--color-bg-element)', borderRadius: '50%', display: 'flex', justifyContent: 'center', alignItems: 'center', border: borderStyle, zIndex: 1 }}>
                        <Trophy size={16} color={index === 0 ? '#FFD700' : index === 1 ? '#C0C0C0' : '#CD7F32'} />

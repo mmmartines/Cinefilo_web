@@ -9,6 +9,7 @@ import { useNavigate } from 'react-router-dom';
 import { economyService, type TicketWallet } from '../../../services/economy';
 import { EmptyState } from '../../../components/EmptyState';
 import { ProfileAvatar } from '../../../components/ProfileAvatar';
+import { getCosmeticCardStyle } from '../../../utils/cosmeticStyles';
 
 export function ProfileHome() {
   const [activeTab, setActiveTab] = useState<'resumo' | 'atividades'>('resumo');
@@ -110,7 +111,7 @@ export function ProfileHome() {
       
       <PageHeader 
         title={
-          <div style={{ display: 'flex', alignItems: 'center', gap: '18px', borderRadius: 20, padding: '10px 16px 10px 10px', background: equippedCosmetic('background')?.preview.secondaryColor || 'transparent' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '18px', borderRadius: 20, padding: '10px 16px 10px 10px', ...getCosmeticCardStyle(wallet?.equipped, wallet?.catalog) }}>
             <ProfileAvatar key={profile?.avatar || 'empty-avatar'} sources={[profile?.avatar]} alt="Foto de perfil" size={72} equipped={wallet?.equipped} catalog={wallet?.catalog} />
             <span style={{ fontSize: 'clamp(26px, 4vw, 38px)', fontWeight: 800, letterSpacing: '-.03em' }}>{profile?.name || ''}{equippedCosmetic('title') && <small style={{ display: 'block', marginTop: 4, color: equippedCosmetic('title')?.preview.color, fontSize: 13, letterSpacing: 0 }}>{equippedCosmetic('title')?.name}</small>}</span>
           </div>

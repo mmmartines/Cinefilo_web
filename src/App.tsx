@@ -26,6 +26,7 @@ import { StoreHome } from './features/store/screens/StoreHome';
 import { HelpGuide } from './components/HelpGuide';
 import { ProfileAvatar } from './components/ProfileAvatar';
 import { economyService, type TicketWallet } from './services/economy';
+import { getCosmeticCardStyle } from './utils/cosmeticStyles';
 
 function NotFoundPage() {
   return (
@@ -173,7 +174,7 @@ function App() {
             <h1 style={{ fontSize: '20px', fontWeight: 'bold', letterSpacing: '-0.5px' }}>Cinelândia</h1>
           </div>
           
-          <div style={{ display: 'flex', alignItems: 'center', gap: '12px', padding: '16px', background: appWallet?.catalog.find((item) => item.id === appWallet.equipped.background)?.preview.secondaryColor || 'var(--color-bg-element)', borderRadius: '16px', border: `1px solid ${appWallet?.catalog.find((item) => item.id === appWallet.equipped.frame)?.preview.color || 'var(--color-border)'}`, marginBottom: '24px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '12px', padding: '16px', borderRadius: '16px', marginBottom: '24px', background: 'var(--color-bg-element)', ...getCosmeticCardStyle(appWallet?.equipped, appWallet?.catalog) }}>
             <ProfileAvatar key={avatarSources.join('|')} sources={avatarSources} alt="Foto de perfil" size={58} equipped={appWallet?.equipped} catalog={appWallet?.catalog} />
             <div style={{ overflow: 'hidden' }}>
               <p style={{ fontWeight: 'bold', fontSize: '14px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
